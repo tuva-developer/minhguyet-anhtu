@@ -15,6 +15,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(args.url + '/#home', wait_until='networkidle')
+        content_width = page.locator('.reading-film').evaluate('el=>el.clientWidth')
         geometry = page.evaluate('''()=>Object.fromEntries(
           ['home','couple','opening'].map(id=>{
             const el=document.getElementById(id);
@@ -50,7 +51,7 @@ with sync_playwright() as p:
             if offset == 0:
                 local = page.locator('.travel-photo').evaluate('el=>({y:new DOMMatrix(getComputedStyle(el).transform).m42,width:el.offsetWidth})')
                 assert abs(local['y'] - height * .2) < 2, local
-                assert abs(local['width'] - width * .29) < 2, local
+                assert abs(local['width'] - content_width * .29) < 2, local
             if offset == -height:
                 assert float(page.locator('.travel-photo').evaluate('el=>getComputedStyle(el).opacity')) == 0
         scroll(letter_top - height * .35)
@@ -88,7 +89,7 @@ with sync_playwright() as p:
         if reduced: page.emulate_media(reduced_motion='reduce')
         page.wait_for_timeout(700)
         assert page.locator('.travel-photo').count() == 0
-        assert page.locator('.hero-window').evaluate('el=>Math.abs(el.offsetWidth-innerWidth)<2')
+        assert page.locator('.hero-window').evaluate('el=>Math.abs(el.offsetWidth-document.querySelector(".hero-stage").clientWidth)<2')
     page.close()
     assert not errors, errors
     browser.close()

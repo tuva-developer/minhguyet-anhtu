@@ -1,6 +1,7 @@
 /* Two softly folded curtains reveal the live cover on the shared opening clock. */
+html { scrollbar-gutter: stable; }
 .opening-intro { position: fixed; inset: 0; z-index: 150; overflow: hidden; display: grid; place-items: center; color: var(--wine); isolation: isolate; outline: none; }
-.intro-paper { position: absolute; top: -4%; bottom: -4%; width: calc(50% + 2px); z-index: -1; background-color: var(--paper); background-image: radial-gradient(ellipse at 50% 45%, #fffaf280, transparent 65%), repeating-linear-gradient(90deg, #fff8 0, #bca58a12 30px, #fff5 56px, #bca58a0a 82px); will-change: transform; }
+.intro-paper { position: absolute; top: -4%; bottom: -4%; width: calc(50% + 2px); z-index: -1; background-color: var(--paper); background-image: radial-gradient(ellipse at 50% 45%, #fffaf280, transparent 65%), repeating-linear-gradient(90deg, #fff8 0, #bca58a12 30px, #fff5 56px, #bca58a0a 82px); transform: translate3d(0,0,0); will-change: transform; backface-visibility: hidden; }
 .intro-paper-left { left: 0; transform-origin: 0 50%; box-shadow: inset -1px 0 #a98c651a; }
 .intro-paper-right { right: 0; transform-origin: 100% 50%; }
 .intro-paper::after { content: ''; position: absolute; inset: 5% 0; border-block: 1px solid #a98c6530; pointer-events: none; }

@@ -88,6 +88,12 @@ Chiều cao từng note đo từ nội dung thực tế, không còn chia theo h
 
 ## Kiểm tra trình duyệt
 
+Mở rèm dùng transform native qua Web Animations API; nút bỏ qua và thời hạn ảnh dùng chung chốt để không khởi động lại giữa chừng. Scrollbar giữ chỗ để bìa không đổi chiều rộng khi mở khóa cuộn. Chỉ ảnh bìa được tải trong intro; chân dung/mặt nạ, camera lời ngỏ và album chỉ gắn ảnh khi khách đến gần cảnh. Ảnh chính chọn kích thước theo chiều rộng màn hình, ảnh nền mờ dùng bản nhỏ hơn.
+
+Font Cormorant Garamond và Lexend tự phục vụ từ `public/fonts/`, giữ các tập tiếng Việt và giấy phép OFL; build không cần gọi Google Fonts. Có thể tải lại từ nguồn bằng `python scripts/download-fonts.py`. `vercel.json` cho cache dài với bundle/font có tên hash và ảnh có query `v` là hash nội dung; khi thay ảnh phải tiếp tục cập nhật `v`. HTML vẫn lấy bản mới khi deploy. Chưa tự deploy thay đổi.
+
+Đo trên production bằng `npm run build`, `npm run preview`, rồi `python scripts/check-opening-performance.py --label current`. Script dùng cache trống, CPU chậm 4 lần và mạng khoảng 2,4 Mbps; chỉ số RAF phản ánh main thread, không phải phép đo FPS của compositor hay bảo đảm trên mọi thiết bị. `python scripts/check-opening-compositor.py` kiểm tra rèm native, bỏ qua sát thời hạn, font nội bộ, scrollbar ổn định và ảnh tải khi đến gần cảnh.
+
 `python scripts/check-note-reader.py` kiểm tra note tự tăng chiều cao, popup đọc đầy đủ lời dài, giới hạn màn hình, điều khiển bàn phím và trả focus ở 320/390/768/1440px, cả màn hình ngang thấp. Ảnh đối chiếu ở `artifacts/note-reader/`.
 
 Chạy Vite trước, rồi dùng Python đã cài Playwright và Chromium:

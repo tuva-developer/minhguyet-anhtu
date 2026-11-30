@@ -6,6 +6,24 @@ import { prefersReduced } from '../lib/motion';
 const PresentationContext = createContext({ compact: false, reduced: false, mode: 'scroll', ready: true });
 export const usePresentation = () => useContext(PresentationContext);
 
+// Keep offscreen photo decodes and SVG masks out of the cover reveal. Reserve
+// the existing scene geometry; only mount its images as the reader approaches.
+export function useSceneMedia(ref, selector) {
+  const { ready } = usePresentation();
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    if (!ready || loaded) return;
+    const target = selector ? ref.current?.querySelector(selector) : ref.current;
+    if (!target) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setLoaded(true); observer.disconnect(); }
+    }, { rootMargin: '75% 0px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [ready, loaded, ref, selector]);
+  return loaded;
+}
+
 export function PresentationProvider({ ready, children }) {
   const [compact, setCompact] = useState(() => matchMedia('(max-width: 700px)').matches);
   const [reduced, setReduced] = useState(prefersReduced);

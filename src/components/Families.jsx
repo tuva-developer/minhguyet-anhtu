@@ -1,13 +1,13 @@
 import { motion, useTransform } from 'framer-motion';
 import { ArrowDown, Code2, PenTool } from 'lucide-react';
 import { CutoutPhoto, useMedia } from './Media';
-import { SceneHUD, useEnterProgress, usePresentation } from './Scene';
+import { SceneHUD, useEnterProgress, usePresentation, useSceneMedia } from './Scene';
 import { goTo } from '../lib/motion';
 import LoveMark from './LoveMark';
 import { useId, useRef } from 'react';
 import { story } from '../data/story';
 
-function Portrait({ bride = false, progress, reduced, compact }) {
+function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
   const { site, bride: bridePhoto, groom } = useMedia();
   const profile = site.profiles?.[bride ? 'bride' : 'groom'];
   const occupation = profile?.occupation || (bride ? 'Designer' : 'Developer');
@@ -44,7 +44,7 @@ function Portrait({ bride = false, progress, reduced, compact }) {
       <motion.div className="family-portrait-halo" style={reduced ? undefined : { y: backdropY, scale: backdropScale, rotate: backdropRotate }} aria-hidden="true" />
       <div className="family-portrait-shadow" aria-hidden="true" />
       {portrait && <motion.div className="family-subject-frame" style={reduced ? undefined : { x: subjectX, y: subjectY, scale: subjectScale, rotate: subjectRotate }}>
-        <CutoutPhoto photo={portrait} cutout={cutout} className="family-subject" sizes="(max-width: 700px) 65vw, 50vw" alt={fullName} />
+        {mediaReady && <CutoutPhoto photo={portrait} cutout={cutout} className="family-subject" sizes="(max-width: 700px) 65vw, 50vw" alt={fullName} />}
       </motion.div>}
       <motion.div className="family-orbit" style={reduced ? undefined : { rotate: orbitRotate }} aria-hidden="true"><i /></motion.div>
     </div>
@@ -55,6 +55,7 @@ export default function Families() {
   const ref = useRef(null);
   const { reduced, compact } = usePresentation();
   const entry = useEnterProgress(ref, { duration: 1.05 });
+  const mediaReady = useSceneMedia(ref);
   const outlineId = useId();
   return <section id="couple" className="film-scene profiles-film family-film" data-scene-mode={reduced ? 'static' : 'enter'} aria-label="Hai chúng mình — Developer và Designer" style={{ '--family-cutout-outline': `url("#${outlineId}")` }}>
     <svg className="family-filter-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
@@ -66,7 +67,7 @@ export default function Families() {
       </filter>
     </defs></svg>
     <div className="film-stage profiles-stage family-stage">
-      <div ref={ref} className="family-spread"><Portrait progress={entry} reduced={reduced} compact={compact} /><Portrait bride progress={entry} reduced={reduced} compact={compact} /></div>
+      <div ref={ref} className="family-spread"><Portrait progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} /><Portrait bride progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} /></div>
       <span className="family-heart" aria-hidden="true"><LoveMark decorative /></span>
       <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>LỜI NGỎ CỦA CHÚNG MÌNH <ArrowDown size={14} /></button></SceneHUD>
     </div>

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
 import { CinemaPhoto, useMedia } from './Media';
-import { usePresentation, useSoftScroll } from './Scene';
+import { usePresentation, useSceneMedia, useSoftScroll } from './Scene';
 import ThreadCat from './ThreadCat';
 import { createThreadTrack } from '../lib/threadTrack';
 
@@ -20,6 +20,7 @@ export function StoryFlow({ children }) {
   const { couple, albumLead, photos } = useMedia();
   const letterPhoto = couple || albumLead;
   const { compact, reduced } = usePresentation();
+  const mediaReady = useSceneMedia(ref, '.reading-film');
   const { scrollY } = useScroll();
   const softY = useSoftScroll(scrollY, window.innerHeight * .85, .1);
   const [geometry, setGeometry] = useState(null);
@@ -31,7 +32,7 @@ export function StoryFlow({ children }) {
         const el = root.querySelector(selector);
         return el ? { top: el.getBoundingClientRect().top + window.scrollY, travel: Math.max(1, el.offsetHeight - innerHeight) } : null;
       };
-      setGeometry({ w: innerWidth, h: innerHeight, letter: scene('.reading-film'), album: scene('.reel-film') });
+      setGeometry({ w: root.clientWidth, h: innerHeight, letter: scene('.reading-film'), album: scene('.reel-film') });
     }
     const observer = new ResizeObserver(measure);
     observer.observe(root);
@@ -82,8 +83,8 @@ export function StoryFlow({ children }) {
   return <StoryFlowContext.Provider value={compact ? null : { albumProgress, albumPhotoOpacity, leadSrc: albumLead?.src }}><div ref={ref} className={`story-flow ${letterPhoto && !reduced && !compact ? 'has-travel-photo' : ''}`}>
     {children}
     {letterPhoto && !reduced && !compact && <motion.div className="travel-photo" aria-hidden="true" style={{ x, y, width, height, rotate, borderRadius, opacity }}>
-      <div className="travel-photo-layer travel-letter-layer" data-photo-id={letterPhoto.id}><CinemaPhoto photo={letterPhoto} priority decorative /></div>
-      {albumLead && albumLead.src !== letterPhoto.src && <motion.div className="travel-photo-layer travel-album-layer" data-photo-id={albumLead.id} style={{ opacity: leadOpacity }}><CinemaPhoto photo={albumLead} priority decorative /></motion.div>}
+      <div className="travel-photo-layer travel-letter-layer" data-photo-id={letterPhoto.id}>{mediaReady && <CinemaPhoto photo={letterPhoto} decorative />}</div>
+      {albumLead && albumLead.src !== letterPhoto.src && <motion.div className="travel-photo-layer travel-album-layer" data-photo-id={albumLead.id} style={{ opacity: leadOpacity }}>{mediaReady && <CinemaPhoto photo={albumLead} decorative />}</motion.div>}
       <div className="travel-photo-shade" />
     </motion.div>}
   </div></StoryFlowContext.Provider>;

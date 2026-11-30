@@ -3,7 +3,7 @@ import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useMedia } from './Media';
 import { prefersReduced } from '../lib/motion';
-import { interval, OPENING_TIMELINE, smoothOpening } from '../lib/openingTimeline';
+import { OPENING_TIMELINE, smoothOpening } from '../lib/openingTimeline';
 import { story } from '../data/story';
 import { usePresentation } from './Scene';
 
@@ -22,6 +22,9 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
   const { reduced } = usePresentation();
   const [fontState, setFontState] = useState('pending');
   const [opening, setOpening] = useState(false);
+  const revealed = useRef(false);
+  const revealDuration = useRef(OPENING_TIMELINE.duration);
+  const leftPaper = useRef(null), rightPaper = useRef(null);
   const path = useRef(null);
   const length = useRef(0);
   const root = useRef(null);
@@ -33,14 +36,34 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
   const tipX = useTransform(point, p => p.x);
   const tipY = useTransform(point, p => p.y);
   const tipOpacity = useTransform(draw, [0, .03, .95, 1], [0, 1, 1, 0]);
-  const curtain = useTransform(progress, value => smoothOpening(interval(value, 0, OPENING_TIMELINE.curtainEnd)));
-  const leftX = useTransform(curtain, value => `${value * -105}%`);
-  const rightX = useTransform(curtain, value => `${value * 105}%`);
-  const gather = useTransform(curtain, value => 1 - value * .22);
-  const overlayOpacity = useTransform(progress, [.86, 1], [1, 0]);
   const contentOpacity = useTransform(progress, [0, .14], [1, 0]);
-  const reveal = useCallback((skip = false) => { setOpening(true); onReveal?.(skip); }, [onReveal]);
+  const reveal = useCallback((skip = false) => {
+    // The image deadline, skip button and Escape can race. Never restart the
+    // shared clock halfway through the reveal with a different duration.
+    if (revealed.current) return;
+    revealed.current = true;
+    revealDuration.current = skip ? OPENING_TIMELINE.skipDuration : OPENING_TIMELINE.duration;
+    setOpening(true); onReveal?.(skip);
+  }, [onReveal]);
   const skip = useCallback(() => { restoreFocus.current = true; reveal(true); }, [reveal]);
+
+  useLayoutEffect(() => {
+    if (!opening) return;
+    const duration = revealDuration.current * OPENING_TIMELINE.curtainEnd * 1000;
+    const animations = [leftPaper.current, rightPaper.current].map((paper, side) => {
+      const frames = Array.from({ length: 41 }, (_, index) => {
+        const amount = smoothOpening(index / 40);
+        return { offset: index / 40, transform: `translate3d(${amount * (side ? 105 : -105)}%,0,0) scaleX(${1 - amount * .22})` };
+      });
+      // Native transform animation keeps the curtain on the compositor even
+      // when image decoding or React work occupies the main thread.
+      if (paper.animate) return paper.animate(frames, { duration, easing: 'linear', fill: 'forwards' });
+      paper.style.transition = `transform ${duration}ms cubic-bezier(.65,0,.35,1)`;
+      paper.style.transform = frames.at(-1).transform;
+      return null;
+    });
+    return () => animations.forEach(animation => animation?.cancel());
+  }, [opening]);
 
   useEffect(() => {
     let disposed = false, timeout;
@@ -82,7 +105,8 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     const previous = document.activeElement;
     const overflow = document.body.style.overflow;
     const padding = document.body.style.paddingRight;
-    const gap = Math.max(0, innerWidth - document.documentElement.clientWidth);
+    const stableGutter = getComputedStyle(document.documentElement).scrollbarGutter?.includes('stable');
+    const gap = stableGutter ? 0 : Math.max(0, innerWidth - document.documentElement.clientWidth);
     if (gap) document.body.style.paddingRight = `${parseFloat(getComputedStyle(document.body).paddingRight) + gap}px`;
     document.body.style.overflow = 'hidden';
     root.current?.focus({ preventScroll: true });
@@ -106,13 +130,10 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     };
   }, [onComplete, skip]);
 
-  return <motion.div ref={root} className="opening-intro" role="dialog" aria-modal="true" aria-label="Mở thiệp cưới" tabIndex={-1}
-    data-phase={opening ? 'opening' : 'drawing'}
-    style={{ opacity: overlayOpacity }}>
-    <motion.div className="intro-paper intro-paper-left" aria-hidden="true" initial={false}
-      style={{ x: leftX, scaleX: gather }} />
-    <motion.div className="intro-paper intro-paper-right" aria-hidden="true" initial={false}
-      style={{ x: rightX, scaleX: gather }} />
+  return <div ref={root} className="opening-intro" role="dialog" aria-modal="true" aria-label="Mở thiệp cưới" tabIndex={-1}
+    data-phase={opening ? 'opening' : 'drawing'}>
+    <div ref={leftPaper} className="intro-paper intro-paper-left" aria-hidden="true" />
+    <div ref={rightPaper} className="intro-paper intro-paper-right" aria-hidden="true" />
     <motion.div className="intro-content" style={{ opacity: contentOpacity }}>
       <svg className="intro-thread" viewBox="0 0 800 270" aria-hidden="true">
         <motion.path ref={path} d={THREAD} style={{ pathLength: draw }} />
@@ -130,5 +151,5 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     <motion.div className="intro-bottom" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: .15 }}>
       <button ref={button} onClick={skip} disabled={opening} aria-label="Bỏ qua hiệu ứng mở đầu">{story.opening.action} <ArrowUpRight size={16} /></button>
     </motion.div>
-  </motion.div>;
+  </div>;
 }

@@ -1,5 +1,6 @@
 import LoveMark from './LoveMark';
 import { createContext, useCallback, useContext, useId, useMemo, useState } from 'react';
+import { usePresentation } from './Scene';
 
 const MediaContext = createContext(null);
 
@@ -53,10 +54,12 @@ export function MediaProvider({ site, children }) {
 export const useMedia = () => useContext(MediaContext);
 
 export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', ...props }) {
-  const { fail } = useMedia();
+  const { fail, cover } = useMedia();
+  const { ready } = usePresentation();
   if (!photo) return null;
-  return <img {...props} className={className} src={photo.src} alt={alt}
-    srcSet={photo.srcSet || undefined} sizes={photo.srcSet ? sizes : undefined}
+  const enabled = ready || photo.src === cover?.src;
+  return <img {...props} className={className} src={enabled ? photo.src : undefined} alt={alt}
+    srcSet={enabled ? photo.srcSet || undefined : undefined} sizes={photo.srcSet ? sizes : undefined}
     width={photo.width || undefined} height={photo.height || undefined}
     style={{ aspectRatio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : 'auto 2 / 3', objectPosition: photo.position || '50% 40%', ...style }}
     loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"
@@ -90,8 +93,8 @@ export function CinemaPhoto({ photo, priority = false, decorative = false }) {
   if (!photo) return null;
   const portrait = !photo.width || !photo.height || photo.width / photo.height < .85;
   return <div className={`cinema-photo ${portrait ? 'portrait-photo' : ''} ${photo.mobileFit === 'contain' ? 'mobile-letterbox' : ''}`}>
-    <Photo photo={photo} className="cinema-ambient" sizes="100vmax" priority={priority} aria-hidden="true" alt="" />
-    <Photo photo={photo} className="cinema-subject" sizes="100vmax" priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} />
+    {(portrait || photo.mobileFit === 'contain') && <Photo photo={photo} className="cinema-ambient" sizes="(max-width: 700px) 50vw, 60vw" priority={false} aria-hidden="true" alt="" />}
+    <Photo photo={photo} className="cinema-subject" sizes="100vw" priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} />
   </div>;
 }
 
