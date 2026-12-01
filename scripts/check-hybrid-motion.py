@@ -86,7 +86,7 @@ with sync_playwright() as p:
     for target in ['.reading-content', '.montage-space', '.family-spread', '.wave-type', '.closing-rings']:
         expect(page.locator(target)).to_have_attribute('data-enter-state', 'pending')
     assert page.locator('.opening-intro .thread-cat').count() == 0
-    page.get_by_role('button', name='Bỏ qua', exact=False).click()
+    page.locator('.intro-open').click()
     page.locator('.opening-intro').wait_for(state='detached')
     page.emulate_media(reduced_motion='reduce')
     for target in ['.reading-content', '.montage-space', '.family-spread', '.wave-type', '.closing-rings']:

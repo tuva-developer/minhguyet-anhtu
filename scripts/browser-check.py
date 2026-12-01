@@ -108,7 +108,7 @@ with sync_playwright() as p:
         page.get_by_role('button',name='Đọc lời chúc của Người thương mới',exact=True).click()
         expect(page.locator('.full-wish')).to_contain_text('Lời thương vẫn ở đây.')
         page.keyboard.press('Escape');page.wait_for_timeout(350)
-        page.get_by_role('button',name='Phát nhạc nền',exact=True).click();page.wait_for_function('!document.querySelector("audio").paused')
+        page.wait_for_function('!document.querySelector("audio").paused')
         assert page.locator('audio').get_attribute('src')==site['musicUrl']
         page.get_by_role('button',name='Tạm dừng nhạc nền',exact=True).click()
         page.reload(wait_until='networkidle');assert page.locator('.pinned-note').count()==2

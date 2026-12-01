@@ -1,5 +1,7 @@
 import { useLayoutEffect } from 'react';
 
+export const ALBUM_DOCK_PROGRESS = .08;
+
 const clamp = value => Math.max(0, Math.min(1, value));
 const ease = value => { const p = clamp(value); return p * p * p * (p * (p * 6 - 15) + 10); };
 
@@ -56,7 +58,7 @@ export default function useLetterTransfer(rootRef, enabled, photoKey) {
       const top = r.top + figure.clientTop + window.scrollY;
       const h = window.innerHeight, w = root.clientWidth;
       const start = letterTop + Math.max(100, Math.min(h * .22, top - letterTop - h * .1));
-      const end = albumTop + Math.max(1, album.offsetHeight - h) * .08;
+      const end = albumTop + Math.max(1, album.offsetHeight - h) * ALBUM_DOCK_PROGRESS;
       if (end <= start) return;
       geometry = { start, end, top, left: r.left + figure.clientLeft, width: figure.clientWidth, height: figure.clientHeight,
         targetLeft: root.getBoundingClientRect().left + w * .35,

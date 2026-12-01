@@ -33,7 +33,7 @@ export const wedding = {
   albumLeadPhotoId: 'BAO_5271',
   // Album exit selects an existing photo by ID; it need not be in a fixed slot.
   albumFinalPhotoId: 'BAO_5911',
-  albumPreviewPhotoIds: ['BAO_5271', 'BAO_6038', 'BAO_5019', 'BAO_5922', 'BAO_6309', 'BAO_6059'],
+  albumPreviewPhotoIds: ['BAO_5271', 'BAO_6038', 'BAO_5019', 'BAO_5922', 'BAO_6309', 'BAO_6059', 'BAO_6400', 'BAO_5911'],
   bridePortrait: {
     ...photo('BAO_4610', 'Cô dâu Lương Hoàng Minh Nguyệt', 'Minh Nguyệt'),
     cutout: portraitAssets.bride,
@@ -50,9 +50,11 @@ export const wedding = {
   photos,
   events: [
     {
-      id: 'vu-quy', title: 'Tư gia nhà gái', name: 'Lễ Vu Quy',
+      id: 'vu-quy', title: 'Khu tổ hợp ăn uống và nghỉ dưỡng Bến Xuân', name: 'Lễ Vu Quy',
       photo: photo('BAO_6059', 'Hai bạn trong trang phục cưới truyền thống', 'Ngày vui nhà gái', '50% 18%'),
-      address: 'Địa chỉ sẽ được cập nhật sau', mapQuery: null,
+      locationLabel: 'Địa điểm đãi tiệc',
+      address: 'Thôn Tân Trung, xã Tân Hội, tỉnh Lâm Đồng',
+      mapQuery: 'Khu tổ hợp ăn uống và nghỉ dưỡng Bến Xuân, thôn Tân Trung, xã Tân Hội, tỉnh Lâm Đồng',
       weekday: 'Thứ bảy', date: '26.12.2026', dateTime: '2026-12-26T09:00:00+07:00',
       lunarDate: '18 tháng 11 năm 2026 âm lịch', time: '09:00', receptionTime: '11:30',
     },
@@ -67,7 +69,9 @@ export const wedding = {
     {
       id: 'bao-hy', title: 'Nhà Hàng Hương Phố', name: 'Tiệc Báo Hỷ',
       photo: photo('BAO_6400', 'Hai bạn bên bàn tiệc và hoa cưới đỏ', 'Chung vui cùng người thương', '50% 40%'),
-      address: 'Địa chỉ chi tiết sẽ được cập nhật sau', mapQuery: null,
+      hall: 'Sảnh A (Paradise)',
+      address: 'A12 đường Phan Văn Trị, P. Hạnh Thông, TP. Hồ Chí Minh',
+      mapQuery: 'Nhà hàng Hương Phố, A12 đường Phan Văn Trị, phường Hạnh Thông, TP. Hồ Chí Minh',
       weekday: 'Thứ bảy', date: '30.01.2027', dateTime: '2027-01-30T19:00:00+07:00',
       lunarDate: '23 tháng 12 năm 2026 âm lịch', time: '19:00', receptionTime: null,
     },

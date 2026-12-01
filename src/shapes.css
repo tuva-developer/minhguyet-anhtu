@@ -1,0 +1,57 @@
+:root {
+  --radius-detail: 8px;
+  --radius-control: 14px;
+  --radius-photo: clamp(16px, 2vw, 28px);
+  --radius-panel: clamp(22px, 3vw, 36px);
+  --radius-pill: 999px;
+}
+
+:where(button, input, textarea, select) { border-radius: var(--radius-control); }
+.button, .screen-button, .sound-button, .contents-toggle, .hud-scroll,
+.scene-tabs button, .mobile-date-nav button, .reel-contact-toggle,
+.slideshow-button, .contact-close, .colophon-bottom button {
+  border-radius: var(--radius-pill);
+}
+
+.mobile-date-nav button { border-bottom: 0; }
+.mobile-date-nav button[aria-current] { background: #f4eee51f; }
+.scene-tabs.date-tabs button { padding-inline: 10px; border: 1px solid transparent; }
+.scene-tabs.date-tabs button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, currentColor 32%, transparent);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.hero-meta .cinema-quick-date {
+  padding-inline: 14px;
+  border: 1px solid #f4eee545;
+  background: #350b1469;
+}
+
+/* Keep the moving portrait and the album surface it arrives at the same shape. */
+.reading-image-slot > .reading-image, .reading-photo-window,
+.album-photo-button, .photo-surface,
+.viewer-surface {
+  border-radius: var(--radius-photo);
+}
+
+.reel-photo-button, .reel-surface { border-radius: var(--reel-radius, var(--radius-photo)); }
+.family-portrait-halo { border-radius: 48% 48% var(--radius-photo) var(--radius-photo); }
+.family-person .has-original .family-subject-frame { border-radius: 45% 45% var(--radius-photo) var(--radius-photo); }
+
+#contact-sheet { background: var(--paper); padding-bottom: 20px; }
+.reel-contact-sheet { background: transparent; }
+.contact-close {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+}
+
+.modal-content, .note-letter { border-radius: var(--radius-panel); }
+.note-letter::before { border-radius: inherit; }
+.intro-open:focus-visible, .audio-notice, .postmark { border-radius: var(--radius-control); }
+.postmark::before { border-radius: var(--radius-detail); }
+.photo-updating > span, .montage-tile .reel-photo-caption { border-radius: var(--radius-pill); }
+
+.contents-dialog nav { gap: 8px; }
+.contents-dialog nav button { padding-inline: 14px; border: 1px solid var(--line); }
+.contents-dialog nav button:hover, .contents-dialog nav button:focus-visible { background: #68132008; }

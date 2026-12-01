@@ -41,6 +41,7 @@
   .montage-stage .reel-counter small { font-size: 9px; line-height: 1.5; letter-spacing: .03em; }
   .montage-stage .mobile-album-grid { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; height: clamp(360px, 52svh, 540px); width: 100%; pointer-events: auto; }
   .montage-stage .mobile-album-grid.single-photo { grid-template-columns: minmax(0, 1fr); }
+  .montage-stage .reel-heading + .mobile-album-grid { margin-top: -8px; }
   .mobile-album-grid .mobile-album-tile { position: relative; left: auto; top: auto; width: 100%; height: 100%; min-height: 0; margin: 0; translate: none; }
   .mobile-album-tile .reel-photo-button, .mobile-album-tile .reel-surface { width: 100%; height: 100%; }
   .mobile-album-tile .reel-surface > img { width: 100%; height: 100%; object-fit: cover; }
@@ -49,7 +50,6 @@
   .montage-stage .reel-controls { position: relative; inset: auto; width: 100%; margin: 0; justify-content: flex-start; }
   .montage-stage .reel-contact-toggle { font-size: 12px; padding: 10px 0; }
   .montage-stage .reel-contact-toggle > svg { width: 15px; }
-  .montage-view-grid { display: none; }
   #contact-sheet { scroll-margin-top: 76px; }
 
   .family-stage { height: auto; min-height: 0; padding: 88px 6% 108px; }

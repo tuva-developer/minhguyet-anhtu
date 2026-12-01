@@ -49,7 +49,10 @@ with sync_playwright() as p:
         assert page.locator('#event .date-rsvp-link, #event .date-actions').count() == 0
         aligned(0)
         swipe(False)
-        page.wait_for_function('Math.abs(document.getElementById("promise").getBoundingClientRect().top)<2')
+        page.wait_for_function('''() => {
+            const promise = document.getElementById("promise");
+            return Math.abs(promise.getBoundingClientRect().top - parseFloat(getComputedStyle(promise).scrollMarginTop)) < 2;
+        }''')
         page.wait_for_timeout(150)
         page.locator('#event').evaluate('el=>el.scrollIntoView({behavior:"instant"})'); aligned(0)
         nav.locator('button').nth(2).tap(); aligned(2)

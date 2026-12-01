@@ -21,20 +21,19 @@ function Magazine() {
   const { site, photos } = useMedia();
   const [opening, setOpening] = useState(shouldPlayOpening);
   const [coverRevealing, setCoverRevealing] = useState(!opening);
-  const [openingSkipped, setOpeningSkipped] = useState(false);
   const openingProgress = useMotionValue(opening ? 0 : 1);
   const openingAnimation = useRef(null);
-  const startCoverReveal = useCallback((skip = false) => { setOpeningSkipped(skip); setCoverRevealing(true); }, []);
+  const startCoverReveal = useCallback(() => setCoverRevealing(true), []);
   const finishOpening = useCallback(() => { openingAnimation.current?.stop(); openingAnimation.current = null; openingProgress.set(1); setCoverRevealing(true); setOpening(false); }, [openingProgress]);
   useEffect(() => {
     if (!coverRevealing || openingProgress.get() >= 1) return;
     if (prefersReduced()) { finishOpening(); return; }
     let cancelled = false;
-    const animation = animate(openingProgress, 1, { duration: openingSkipped ? OPENING_TIMELINE.skipDuration : OPENING_TIMELINE.duration, ease: 'linear' });
+    const animation = animate(openingProgress, 1, { duration: OPENING_TIMELINE.duration, ease: 'linear' });
     openingAnimation.current = animation;
     animation.then(() => { if (!cancelled) finishOpening(); });
     return () => { cancelled = true; animation.stop(); if (openingAnimation.current === animation) openingAnimation.current = null; };
-  }, [coverRevealing, openingSkipped, openingProgress, finishOpening]);
+  }, [coverRevealing, openingProgress, finishOpening]);
   const [modal, setModal] = useState(null);
   const [selection, setSelection] = useState(null);
   const [playing, setPlaying] = useState(false);
@@ -59,12 +58,12 @@ function Magazine() {
       window.removeEventListener('keydown', playAfterGesture, true);
     }
     function playOnWheel(event) {
-      if (!event.isTrusted || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
+      if (!event.isTrusted || event.target?.closest?.('.opening-intro') || event.ctrlKey || event.metaKey || event.shiftKey || !event.deltaY || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       window.removeEventListener('wheel', playOnWheel, true);
       if (music.paused) tryAutoplay();
     }
     function playAfterGesture(event) {
-      if (!event.isTrusted || event.target?.closest?.('.sound-button')) return;
+      if (!event.isTrusted || event.target?.closest?.('.sound-button, .opening-intro')) return;
       if (event.type === 'keydown' && (event.repeat || event.ctrlKey || event.metaKey || event.altKey || ['Tab', 'Escape'].includes(event.key))) return;
       if (event.type === 'touchend') window.removeEventListener('touchend', playAfterGesture, true);
       if (music.paused) tryAutoplay();
@@ -88,14 +87,19 @@ function Magazine() {
       music.removeEventListener('play', stopListening);
     };
   }, [site.musicUrl]);
-  async function toggleMusic() {
-    if (!audio.current || loadingAudio) return;
+  async function playMusic() {
+    const music = audio.current;
+    if (!site.musicUrl || !music?.paused) return;
     setAudioError('');
-    if (!audio.current.paused) { audio.current.pause(); return; }
     setLoadingAudio(true);
-    try { audio.current.volume = .55; await audio.current.play(); }
+    try { music.volume = .55; await music.play(); }
     catch { setAudioError('Chưa phát được nhạc. Bạn thử bật lại nhé.'); }
     finally { setLoadingAudio(false); }
+  }
+  function toggleMusic() {
+    if (!audio.current || loadingAudio) return;
+    if (!audio.current.paused) { audio.current.pause(); return; }
+    playMusic();
   }
   return <PresentationProvider ready={!opening}><LayoutGroup id="wedding-magazine">
     <DesktopMotion />
@@ -117,7 +121,7 @@ function Magazine() {
       {modal === 'photo' && selection && photos.length > 0 && <PhotoViewer photos={photos} selection={selection} onSelect={onSelect} onClose={close} />}
     </AnimatePresence>
     </div>
-    {opening && <OpeningSequence progress={openingProgress} onReveal={startCoverReveal} onComplete={finishOpening} />}
+    {opening && <OpeningSequence progress={openingProgress} onReveal={startCoverReveal} onComplete={finishOpening} onPlayMusic={playMusic} />}
   </LayoutGroup></PresentationProvider>;
 }
 

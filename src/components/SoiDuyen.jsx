@@ -84,7 +84,7 @@ export function Letter() {
   return <section id="opening" className="film-scene reading-film" data-scene-mode={reduced ? 'static' : 'enter'}><div className="film-stage reading-stage">
     <div className={`reading-spread ${couple ? '' : 'reading-without-photo'}`}>
     <motion.div ref={textRef} className="reading-content" style={reduced ? undefined : { y: paperY, opacity: paperOpacity }}>
-      <div className="letter-dateline"><span className="cinema-kicker">{story.letter.kicker}</span><span className="letter-year"><small>TỪ NĂM</small><strong>2019</strong></span></div>
+      <div className="letter-dateline"><span className="cinema-kicker">{story.letter.kicker}</span></div>
       <h2>{phrases.map((phrase, index) => <LitPhrase key={phrase} index={index} progress={textEntry} reduced={reduced}>{phrase}</LitPhrase>)}</h2>
       <motion.div className="reading-rule" style={{ scaleX: reduced ? 1 : textEntry, transformOrigin: 'left' }} />
       {story.letter.paragraphs.map((paragraph, index) => <LetterParagraph key={paragraph} index={index} progress={textEntry} reduced={reduced}>{paragraph}</LetterParagraph>)}

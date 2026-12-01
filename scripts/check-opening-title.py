@@ -48,6 +48,7 @@ with sync_playwright() as p:
             assert all('Georgia' in frame['family'] for frame in frames), 'Late font swapped after fallback lock'
         assert page.locator('.intro-title-line').evaluate_all('els=>els.every(el=>el.scrollWidth<=el.clientWidth+1)')
         page.screenshot(path=str(out / f'{width}-slow-{slow}.png'))
+        page.locator('.intro-open').click()
         page.locator('.opening-intro').wait_for(state='detached', timeout=6500)
         assert page.evaluate('document.body.style.overflow') == ''
         print(f'PASS {width}px/slow={slow}: staggered title, no layout shift, stable font and normal reveal.', flush=True)

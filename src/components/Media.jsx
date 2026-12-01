@@ -55,7 +55,7 @@ export function MediaProvider({ site, children }) {
 export const useMedia = () => useContext(MediaContext);
 
 function PhotoUpdating({ photo }) {
-  return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>UPDATING</span></span> : null;
+  return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>Ảnh đang đợi retouch ^.^</span></span> : null;
 }
 
 export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, ...props }) {

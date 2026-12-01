@@ -13,7 +13,7 @@ export const story = {
     { id: 'event', label: 'Lịch cưới' },
     { id: 'wishes', label: 'Lời chúc' },
   ],
-  opening: { title: ['Một sợi duyên,', 'một đời chung đôi.'], action: 'Mở thiệp ngay' },
+  opening: { title: ['Một sợi duyên,', 'một đời chung đôi.'], action: 'Mở thiệp' },
   actions: { calendar: 'XEM LỊCH CƯỚI', backTop: 'Về đầu trang' },
   cover: {
     chapter: 'CHUYỆN CHÚNG MÌNH',
@@ -54,9 +54,8 @@ export const story = {
   },
   wishes: {
     chapter: 'ĐẾN LƯỢT BẠN KỂ',
-    kicker: 'ĐẾN LƯỢT BẠN KỂ MỘT CHÚT',
-    title: ['Nhắn hai đứa', 'một câu nhé?'],
-    body: 'Nhắn chúng mình biết bạn có đến được không, và để lại một lời chúc nhé.',
+    kicker: 'XÁC NHẬN THAM DỰ',
+    title: ['Hẹn gặp bạn', 'ngày cưới nhé!'],
     nameLabel: 'TÊN CỦA BẠN',
     messageLabel: 'LỜI CHÚC CỦA BẠN (KHÔNG BẮT BUỘC)',
     placeholder: 'Có điều gì muốn nhắn hai đứa không?',

@@ -17,6 +17,7 @@ import './album-ending.css';
 import './banhbao.css';
 import './photo-status.css';
 import './cursor.css';
+import './shapes.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>

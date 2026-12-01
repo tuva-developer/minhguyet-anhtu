@@ -1,4 +1,4 @@
-"""Opening animation: automatic reveal, skip, focus, slow images and deep links."""
+"""Opening animation: manual reveal, music, focus, slow images and deep links."""
 import argparse
 import base64
 from pathlib import Path
@@ -22,6 +22,14 @@ with sync_playwright() as p:
         assert page.evaluate('document.body.style.overflow') == 'hidden'
         assert page.evaluate('document.querySelector("audio").paused')
         assert page.locator('.opening-intro .thread-cat, .intro-thread foreignObject').count() == 0
+        assert page.locator('.opening-intro button').count() == 1
+        assert page.get_by_role('button',name='Mở thiệp',exact=True).evaluate('''button=>{
+            const svg=document.querySelector('.intro-thread');
+            const center=new DOMPoint(400,146).matrixTransform(svg.getScreenCTM());
+            const rect=button.querySelector('.intro-open-seal').getBoundingClientRect();
+            return Math.hypot(rect.x+rect.width/2-center.x,rect.y+rect.height/2-center.y)<2
+                && button.textContent.trim()==='';
+        }''')
         samples=page.evaluate('''async()=>{
             const result=[];
             const svg=document.querySelector('.intro-thread');
@@ -49,6 +57,7 @@ with sync_playwright() as p:
         (out/f'{width}-thread.png').write_bytes(base64.b64decode(snapshot['data']))
         assert page.locator('.intro-thread path').evaluate('(el)=>parseFloat(getComputedStyle(el).strokeDasharray)>0')
         camera = lambda: page.locator('.cover-camera').evaluate('(el)=>{const m=new DOMMatrix(getComputedStyle(el).transform);return Math.hypot(m.a,m.b)}')
+        page.locator('.intro-open').click()
         # Names and camera must already move while the curtain still covers
         # both edges. Observe all three in the same animation frame; separate
         # Python/browser calls can miss this short overlap under rendering load.
@@ -88,22 +97,27 @@ with sync_playwright() as p:
         print(f'PASS {width}px: thread drawing, paper reveal, interaction restored, no overflow, browser autoplay policy respected.',flush=True)
         page.close()
 
-    for action in ['click','escape']:
-        page=browser.new_page(viewport={'width':390,'height':844})
+    for action in ['click','tap','enter']:
+        page=browser.new_page(viewport={'width':390,'height':844},is_mobile=action=='tap',has_touch=action=='tap')
         page.goto(args.url,wait_until='domcontentloaded')
         page.locator('.opening-intro').wait_for(state='visible')
-        page.keyboard.press('Tab')
-        assert page.evaluate('document.activeElement.closest(".opening-intro")!==null')
+        opener=page.get_by_role('button',name='Mở thiệp',exact=True)
+        if action!='tap':
+            page.keyboard.press('Tab')
+            assert opener.evaluate('el=>document.activeElement===el')
         if action=='click':
-            page.locator('.intro-bottom button').click()
-            page.wait_for_function('document.querySelector("#music").currentTime > 0')
-        else:page.keyboard.press('Escape')
-        page.locator('.opening-intro').wait_for(state='detached',timeout=1500)
+            opener.click()
+        elif action=='tap':
+            opener.tap()
+        else:
+            page.keyboard.press('Enter')
+        page.wait_for_function('document.querySelector("#music").currentTime > 0')
+        page.locator('.opening-intro').wait_for(state='detached',timeout=4000)
         page.wait_for_timeout(50)
         assert page.evaluate('document.activeElement.classList.contains("cinema-quick-date")')
         assert page.evaluate('document.body.style.overflow')==''
         page.close()
-    print('PASS immediate skip, Escape, keyboard focus and scroll cleanup.',flush=True)
+    print('PASS centered opener, music by click/tap/Enter, focus and scroll cleanup.',flush=True)
 
     for url,reduced in [(args.url,True),(args.url+'/#event',False)]:
         page=browser.new_page(reduced_motion='reduce' if reduced else 'no-preference')
@@ -118,10 +132,17 @@ with sync_playwright() as p:
     page.route('**/images/prewedding/*',lambda route:pending.append(route))
     page.goto(args.url,wait_until='domcontentloaded')
     page.locator('.opening-intro').wait_for(state='visible')
-    page.locator('.opening-intro').wait_for(state='detached',timeout=6500)
+    page.mouse.click(15,15)
+    page.mouse.wheel(0,400)
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(6000)
+    assert page.locator('.opening-intro').get_attribute('data-phase')=='drawing'
+    assert page.evaluate('document.querySelector("#music").paused && scrollY<2')
+    page.locator('.intro-open').click()
+    page.locator('.opening-intro').wait_for(state='detached',timeout=4500)
     assert page.evaluate('document.body.style.overflow')==''
     for route in pending:route.abort()
     page.close()
-    print('PASS slow cover cannot hold the opening indefinitely.',flush=True)
+    print('PASS intro stays closed until activated, even with a slow cover.',flush=True)
     assert not errors,errors
     browser.close()

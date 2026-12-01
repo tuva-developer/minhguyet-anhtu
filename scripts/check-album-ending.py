@@ -87,7 +87,7 @@ with sync_playwright() as p:
             assert page.locator('#promise').count() == 1
             ids = page.locator('.montage-tile').evaluate_all('els=>els.map(el=>el.dataset.photoId)')
             assert len(ids) == len(set(ids))
-            assert len(ids) == (max(1,count-1) if width<=700 and count else count)
+            assert len(ids) == count
             assert page.locator('#promise').get_attribute('inert') is None
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.locator('.montage-stage .scene-hud .hud-scroll' if count else '.cinema-quick-date').click()

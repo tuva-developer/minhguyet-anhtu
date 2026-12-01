@@ -61,13 +61,13 @@ with sync_playwright() as p:
         if page.locator('.opening-intro').count():
             expect(page.locator('#opening')).to_have_attribute('data-scene-mode', 'enter')
             assert page.locator('.reading-content h2 > span').first.evaluate('el=>+getComputedStyle(el).opacity') <= .25
-            page.get_by_role('button', name='Bỏ qua').click()
+            page.locator('.intro-open').click()
         page.locator('.opening-intro').wait_for(state='detached')
         page.wait_for_timeout(500)
         site = page.evaluate('async()=>JSON.parse(JSON.stringify((await import("/src/data/site.js")).wedding))')
         assert page.locator('.travel-photo').count() == 0
         assert page.locator('.scene-progress').count() == 0
-        assert page.evaluate('document.querySelector("audio").paused')
+        page.wait_for_function('!document.querySelector("audio").paused')
         assert page.locator('.hero-revelation').count() == 0
         healthy(page)
         page.screenshot(path=str(out / f'{width}-home.png'))
@@ -205,7 +205,7 @@ with sync_playwright() as p:
         if width == 390:
             page.reload(wait_until='domcontentloaded')
             page.locator('.opening-intro').wait_for(state='visible')
-            page.get_by_role('button', name='Bỏ qua').click()
+            page.locator('.intro-open').click()
             page.locator('.opening-intro').wait_for(state='detached')
             assert page.evaluate('scrollY') == 0
             assert page.evaluate('JSON.parse(localStorage.getItem("wedding-messages"))[0].name') == 'Mobile guest'

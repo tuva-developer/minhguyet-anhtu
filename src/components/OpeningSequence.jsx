@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
-import { useMedia } from './Media';
+import { MailOpen, Pointer } from 'lucide-react';
 import { prefersReduced } from '../lib/motion';
 import { OPENING_TIMELINE, smoothOpening } from '../lib/openingTimeline';
 import { heartThreadPath } from '../lib/threadHeart';
 import { story } from '../data/story';
 import { usePresentation } from './Scene';
 
-const TIMING = { draw: 1.95, hold: 2700, deadline: 3700, fontWait: 950 };
+const TIMING = { draw: 1.95, fontWait: 950 };
 const titleHidden = row => ({ opacity: 0, x: row ? 30 : -30, y: 32, rotate: row ? 1 : -1 });
 const titleVisible = { opacity: 1, x: 0, y: 0, rotate: 0 };
 
@@ -17,40 +16,34 @@ export function shouldPlayOpening() {
   return !prefersReduced() && !location.hash && scrollY < 80 && navigation?.type !== 'back_forward';
 }
 
-export default function OpeningSequence({ progress, onComplete, onReveal }) {
-  const { cover } = useMedia();
+export default function OpeningSequence({ progress, onComplete, onReveal, onPlayMusic }) {
   const { reduced } = usePresentation();
   const [fontState, setFontState] = useState('pending');
   const [opening, setOpening] = useState(false);
   const revealed = useRef(false);
-  const revealDuration = useRef(OPENING_TIMELINE.duration);
   const leftPaper = useRef(null), rightPaper = useRef(null);
   const path = useRef(null);
   const threadId = useId();
   const length = useRef(0);
   const root = useRef(null);
   const button = useRef(null);
-  const restoreFocus = useRef(false);
-  const started = useRef(performance.now());
   const draw = useMotionValue(0);
   const point = useTransform(draw, progress => path.current?.getPointAtLength(progress * length.current) || { x: -40, y: 140 });
   const tipX = useTransform(point, p => p.x);
   const tipY = useTransform(point, p => p.y);
   const tipOpacity = useTransform(draw, [0, .03, .95, 1], [0, 1, 1, 0]);
   const contentOpacity = useTransform(progress, [0, .14], [1, 0]);
-  const reveal = useCallback((skip = false) => {
-    // The image deadline, skip button and Escape can race. Never restart the
-    // shared clock halfway through the reveal with a different duration.
+  const openInvitation = () => {
     if (revealed.current) return;
     revealed.current = true;
-    revealDuration.current = skip ? OPENING_TIMELINE.skipDuration : OPENING_TIMELINE.duration;
-    setOpening(true); onReveal?.(skip);
-  }, [onReveal]);
-  const skip = useCallback(() => { restoreFocus.current = true; reveal(true); }, [reveal]);
+    onPlayMusic();
+    setOpening(true);
+    onReveal();
+  };
 
   useLayoutEffect(() => {
     if (!opening) return;
-    const duration = revealDuration.current * OPENING_TIMELINE.curtainEnd * 1000;
+    const duration = OPENING_TIMELINE.duration * OPENING_TIMELINE.curtainEnd * 1000;
     const animations = [leftPaper.current, rightPaper.current].map((paper, side) => {
       const frames = Array.from({ length: 41 }, (_, index) => {
         const amount = smoothOpening(index / 40);
@@ -89,19 +82,6 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     return () => animation.stop();
   }, [draw, reduced, onComplete]);
 
-  // Decode the actual responsive cover already loading underneath. Readiness
-  // never blocks the invitation indefinitely, including offline/broken images.
-  useEffect(() => {
-    let disposed = false;
-    const timers = [];
-    const wait = ms => new Promise(resolve => timers.push(setTimeout(resolve, ms)));
-    const image = document.querySelector('.travel-cover-layer .cinema-subject, #home .cinema-subject');
-    const ready = image?.decode ? image.decode().catch(() => {}) : Promise.resolve();
-    const elapsed = performance.now() - started.current;
-    Promise.all([wait(Math.max(0, TIMING.hold - elapsed)), Promise.race([ready, wait(Math.max(0, TIMING.deadline - elapsed))])]).then(() => { if (!disposed) reveal(); });
-    return () => { disposed = true; timers.forEach(clearTimeout); };
-  }, [cover?.src, reveal]);
-
   useEffect(() => {
     const previous = document.activeElement;
     const overflow = document.body.style.overflow;
@@ -112,35 +92,25 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     document.body.style.overflow = 'hidden';
     root.current?.focus({ preventScroll: true });
     const key = event => {
-      if (event.key === 'Escape') { event.preventDefault(); skip(); }
       if (event.key === 'Tab') { event.preventDefault(); button.current?.focus({ preventScroll: true }); }
     };
-    // Anchors/restored positions should never be covered by an opening scene.
-    const scroll = () => { if (scrollY > 80) onComplete(); };
     window.addEventListener('keydown', key);
-    window.addEventListener('scroll', scroll, { passive: true });
     return () => {
       document.body.style.overflow = overflow;
       document.body.style.paddingRight = padding;
       window.removeEventListener('keydown', key);
-      window.removeEventListener('scroll', scroll);
-      if (restoreFocus.current) requestAnimationFrame(() => {
+      if (revealed.current) requestAnimationFrame(() => {
         const target = previous?.isConnected && previous !== document.body ? previous : document.querySelector('.cinema-quick-date');
         target?.focus({ preventScroll: true });
       });
     };
-  }, [onComplete, skip]);
+  }, []);
 
   return <div ref={root} className="opening-intro" role="dialog" aria-modal="true" aria-label="Mở thiệp cưới" tabIndex={-1}
     data-phase={opening ? 'opening' : 'drawing'}>
     <div ref={leftPaper} className="intro-paper intro-paper-left" aria-hidden="true" />
     <div ref={rightPaper} className="intro-paper intro-paper-right" aria-hidden="true" />
     <motion.div className="intro-content" style={{ opacity: contentOpacity }}>
-      <svg className="intro-thread" viewBox="0 0 800 270" aria-hidden="true">
-        <use href={`#${threadId}`} className="intro-thread-edge" />
-        <motion.path id={threadId} ref={path} d={heartThreadPath} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
-        <motion.circle r="3.5" style={{ cx: tipX, cy: tipY, opacity: tipOpacity }} />
-      </svg>
       <p className={`intro-title ${fontState === 'ready' ? '' : 'uses-fallback'}`} data-font-state={fontState}>
         {story.opening.title.map((line, row) => <span className="intro-title-line" key={line}>
           <motion.span className="intro-line-text" initial={titleHidden(row)} animate={fontState === 'pending' ? titleHidden(row) : titleVisible}
@@ -149,9 +119,17 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
           </motion.span>
         </span>)}
       </p>
-    </motion.div>
-    <motion.div className="intro-bottom" animate={{ opacity: opening ? 0 : 1 }} transition={{ duration: .15 }}>
-      <button ref={button} onClick={skip} disabled={opening} aria-label="Bỏ qua hiệu ứng mở đầu">{story.opening.action} <ArrowUpRight size={16} /></button>
+      <div className="intro-emblem">
+        <svg className="intro-thread" viewBox="0 0 800 270" aria-hidden="true">
+          <use href={`#${threadId}`} className="intro-thread-edge" />
+          <motion.path id={threadId} ref={path} d={heartThreadPath} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
+          <motion.circle r="3.5" style={{ cx: tipX, cy: tipY, opacity: tipOpacity }} />
+        </svg>
+        <button type="button" ref={button} className="intro-open" onClick={openInvitation} disabled={opening} aria-label={story.opening.action}>
+          <span className="intro-open-seal"><MailOpen aria-hidden="true" /></span>
+        </button>
+        {!opening && <Pointer className="intro-open-hint" aria-hidden="true" />}
+      </div>
     </motion.div>
   </div>;
 }

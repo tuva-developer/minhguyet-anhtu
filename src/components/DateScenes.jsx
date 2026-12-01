@@ -48,7 +48,12 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
         <time dateTime={event.dateTime} aria-label={event.date}><span>{day}</span><i aria-hidden="true">.</i><span>{month}</span><span className="invitation-date-year">{year}</span></time>
         <span className="invitation-weekday">{event.weekday}</span>
       </InvitationReveal>
-      <InvitationReveal index={2} progress={copyProgress} reduced={reduced} className="invitation-location"><span className="invitation-detail-label">ĐỊA ĐIỂM</span><p>{event.title}</p>{event.address && <span className="invitation-address">{event.address}</span>}</InvitationReveal>
+      <InvitationReveal index={2} progress={copyProgress} reduced={reduced} className="invitation-location">
+        <span className="invitation-detail-label">{event.locationLabel || 'Địa điểm'}</span>
+        <p>{event.title}</p>
+        {event.hall && <span className="invitation-hall">{event.hall}</span>}
+        {event.address && <span className="invitation-address">{event.address}</span>}
+      </InvitationReveal>
       <InvitationReveal as="dl" index={3} progress={copyProgress} reduced={reduced} className="invitation-times">
         <div><dt>{event.receptionTime ? 'Hôn lễ' : 'Bắt đầu tiệc'}</dt><dd>{event.time}</dd></div>
         {event.receptionTime && <div><dt>Đãi tiệc</dt><dd>{event.receptionTime}</dd></div>}

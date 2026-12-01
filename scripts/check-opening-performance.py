@@ -42,6 +42,7 @@ with sync_playwright() as p:
           };requestAnimationFrame(frame);
         })();''')
         page.goto(args.url, wait_until='domcontentloaded')
+        page.locator('.intro-open').click()
         page.locator('.opening-intro').wait_for(state='detached', timeout=16000)
         page.wait_for_timeout(400)
         result = page.evaluate('''() => {
