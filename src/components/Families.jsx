@@ -40,11 +40,11 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
       <motion.h3 style={{ x: reduced ? 0 : nameX, y: reduced ? 0 : nameY, opacity: reduced ? 1 : nameOpacity }}>{fullName}</motion.h3>
       <motion.div className="family-career" style={{ '--brush-scale': reduced ? 1 : brush, y: reduced ? 0 : careerY }}><motion.span className="family-career-label" style={{ opacity: reduced ? 1 : careerOpacity }}><CareerIcon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{occupation}</span></motion.span></motion.div>
     </div>
-    <div className={`family-portrait ${cutout ? 'has-cutout' : 'has-original'} ${cutout?.maskSrc ? 'has-masked-original' : ''}`}>
+    <div className={`family-portrait ${cutout ? 'has-cutout' : 'has-original'} ${cutout?.maskSrc ? 'has-masked-original' : ''} ${cutout?.outlined ? 'has-source-outline' : ''}`}>
       <motion.div className="family-portrait-halo" style={reduced ? undefined : { y: backdropY, scale: backdropScale, rotate: backdropRotate }} aria-hidden="true" />
       <div className="family-portrait-shadow" aria-hidden="true" />
       {portrait && <motion.div className="family-subject-frame" style={reduced ? undefined : { x: subjectX, y: subjectY, scale: subjectScale, rotate: subjectRotate }}>
-        {mediaReady && <CutoutPhoto photo={portrait} cutout={cutout} className="family-subject" sizes="(max-width: 700px) 65vw, 50vw" alt={fullName} />}
+        {mediaReady && <CutoutPhoto photo={portrait} cutout={cutout} className="family-subject" sizes="(max-width: 700px) 44vw, (max-width: 1200px) 42vw, 500px" alt={fullName} />}
       </motion.div>}
       <motion.div className="family-orbit" style={reduced ? undefined : { rotate: orbitRotate }} aria-hidden="true"><i /></motion.div>
     </div>
@@ -67,8 +67,11 @@ export default function Families() {
       </filter>
     </defs></svg>
     <div className="film-stage profiles-stage family-stage">
-      <div ref={ref} className="family-spread"><Portrait progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} /><Portrait bride progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} /></div>
-      <span className="family-heart" aria-hidden="true"><LoveMark decorative /></span>
+      <div ref={ref} className="family-spread">
+        <Portrait progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} />
+        <Portrait bride progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} />
+        <span className="family-heart" aria-hidden="true"><LoveMark decorative /></span>
+      </div>
       <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>LỜI NGỎ CỦA CHÚNG MÌNH <ArrowDown size={14} /></button></SceneHUD>
     </div>
   </section>;

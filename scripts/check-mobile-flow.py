@@ -150,28 +150,29 @@ with sync_playwright() as p:
             assert nav.evaluate('el=>getComputedStyle(el).position') == 'sticky'
             assert 44 <= nav.bounding_box()['height'] <= 56
             # Native scrollIntoView can round fractional document positions.
-            assert abs(nav.bounding_box()['y'] - 66) < 2, (width,event['id'],nav.bounding_box(),panel.bounding_box(),page.evaluate('scrollY'))
+            assert abs(nav.bounding_box()['y'] + nav.bounding_box()['height'] - height) < 2, (width,event['id'],nav.bounding_box(),panel.bounding_box(),page.evaluate('scrollY'))
             expect(nav.locator('button[aria-current]')).to_have_attribute('aria-controls', f'event-{event["id"]}')
             expect(panel).to_have_attribute('data-scene-mode', 'enter')
             assert panel.evaluate('(el)=>getComputedStyle(el).position') == 'relative'
             assert panel.get_attribute('aria-hidden') == 'false'
             assert panel.get_attribute('inert') is None
-            assert panel.bounding_box()['height'] >= height - 1
-            copy_rect = panel.locator('.date-main-copy').bounding_box()
+            assert abs(panel.bounding_box()['height'] + nav.bounding_box()['height'] + 66 - height) < 2
+            copy_rect = panel.locator('.invitation-copy').bounding_box()
             hud_rect = panel.locator('.scene-hud').bounding_box()
             assert copy_rect['y'] + copy_rect['height'] < hud_rect['y'] - 4
             assert panel.locator('time').get_attribute('datetime') == event['dateTime']
-            assert event['time'] in panel.locator('.date-primary-time').inner_text()
-            assert panel.locator('.date-actions button').count() == 1
+            assert event['time'] in panel.locator('.invitation-times').inner_text()
+            assert panel.locator('.date-actions button').count() == 0
             page.screenshot(path=str(out / f'{width}-{event["id"]}.png'))
-            panel.locator('.date-rsvp-link').tap()
-            expect(page.get_by_role('dialog', name='Xác nhận tham dự')).to_be_visible()
             if i == 2 and width == 390:
+                page.get_by_role('button', name='Mở mục lục').tap()
+                page.get_by_role('button', name='Xác nhận tham dự', exact=False).tap()
+                expect(page.get_by_role('dialog', name='Xác nhận tham dự')).to_be_visible()
                 page.locator('#rsvp-name').fill('Mobile guest')
                 page.get_by_role('button', name='Gửi xác nhận', exact=True).click()
                 expect(page.locator('.rsvp-success')).to_be_visible()
-            page.keyboard.press('Escape')
-            page.get_by_role('dialog').wait_for(state='detached')
+                page.keyboard.press('Escape')
+                page.get_by_role('dialog').wait_for(state='detached')
 
         jump(page, '#event')
         page.locator('.mobile-date-nav button').last.tap()

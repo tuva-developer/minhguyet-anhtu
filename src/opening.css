@@ -6,7 +6,8 @@ html { scrollbar-gutter: stable; }
 .intro-paper-right { right: 0; transform-origin: 100% 50%; }
 .intro-paper::after { content: ''; position: absolute; inset: 5% 0; border-block: 1px solid #a98c6530; pointer-events: none; }
 .intro-content { width: min(760px, 88%); margin-top: -3vh; text-align: center; pointer-events: none; }
-.intro-thread { display: block; width: 100%; height: auto; margin: -6px auto 18px; overflow: visible; fill: none; stroke: #a22634; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.intro-thread { display: block; width: 100%; height: auto; margin: -6px auto 18px; overflow: visible; fill: none; stroke: #a22634; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; shape-rendering: geometricPrecision; }
+.intro-thread-edge { stroke-width: 2.8; opacity: .18; }
 .intro-thread circle { fill: #be3b49; stroke: none; filter: drop-shadow(0 0 5px #be3b4955); }
 .intro-title { display: grid; grid-template-rows: repeat(2, 1.45em); font: 500 clamp(40px, 4.6vw, 68px)/1.1 var(--serif); letter-spacing: -.035em; }
 /* Reserve both lines before fonts arrive, so the title and thread stay put.
@@ -21,7 +22,7 @@ html { scrollbar-gutter: stable; }
 .intro-bottom button:focus-visible { outline: 2px solid var(--wine); outline-offset: 5px; }
 @media (max-width: 700px) {
   .intro-content { width: 90%; margin-top: -4vh; }
-  .intro-thread { width: 120%; margin: 20px -10% 30px; stroke-width: 2; }
+  .intro-thread { width: 120%; margin: 20px -10% 30px; }
   .intro-title { font-size: clamp(40px, 10vw, 56px); line-height: 1.15; }
   .intro-bottom { left: 7%; right: 7%; bottom: max(25px, env(safe-area-inset-bottom)); gap: 20px; flex-direction: column; }
   .intro-bottom button { gap: 14px; }

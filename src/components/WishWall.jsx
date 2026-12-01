@@ -54,7 +54,7 @@ function PinnedWish({ message, id, sentId, reduced, wall, layout, layer, total, 
   </motion.article>;
 }
 
-export default function WishWall({ messages, sentId }) {
+export default function WishWall({ messages, sentId, status, onReload }) {
   const wall = useRef(null);
   const [layout, setLayout] = useState({ width: 0, height: 360, columns: 2 });
   const [active, setActive] = useState(null);
@@ -75,6 +75,8 @@ export default function WishWall({ messages, sentId }) {
     const id = message.id || `${message.name}-${message.date}-${index}`;
     return { message, id, layer: messages.length - index };
   });
+  const loadError = status === 'unconfigured' ? 'Chưa kết nối Google Sheets.' : status === 'error' ? 'Chưa tải được lời chúc.' : '';
+  const reload = loadError && <button type="button" className="wish-board-reload" onClick={onReload}>Thử lại</button>;
   return <div className="wish-board">
     <div ref={wall} className="pinned-notes wish-piles" role="group" aria-label={story.wishes.board}
       style={{ '--wish-count': messages.length }}>
@@ -82,8 +84,12 @@ export default function WishWall({ messages, sentId }) {
         {notes.map(({ message, id, layer }) => <PinnedWish key={id} message={message} id={id} sentId={sentId} reduced={reduced}
           wall={wall} layout={layout} layer={layer} total={messages.length} active={active === id} onLift={setActive} onRead={setSelected} />)}
       </AnimatePresence>
-      {!messages.length && <p className="empty-notes">{story.wishes.empty}</p>}
+      {!messages.length && <div className="empty-notes">
+        <span role="status">{loadError || (status === 'loading' ? 'Đang tải lời chúc…' : story.wishes.empty)}</span>
+        {reload}
+      </div>}
     </div>
+    {messages.length > 0 && loadError && <div className="wish-board-feedback"><span role="status">{loadError}</span>{reload}</div>}
     <AnimatePresence>{selected && <WishNoteDialog message={selected} onClose={() => setSelected(null)} />}</AnimatePresence>
   </div>;
 }

@@ -2,7 +2,7 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 // Sample once when the SVG changes. Animation frames only interpolate this
 // table, rather than repeatedly asking the browser to measure the whole path.
-export function createThreadTrack(path) {
+export function createThreadTrack(path, leadLength) {
   const total = path.getTotalLength();
   const cache = new Map();
   const at = length => {
@@ -26,7 +26,10 @@ export function createThreadTrack(path) {
     } else points.push(to);
   };
   // Long straight stretches need few points; spend detail on the bends.
-  for (let i = 0; i < 32; i++) subdivide(at(total * i / 32), at(total * (i + 1) / 32), 0);
+  const stops = Array.from({ length: 33 }, (_, index) => total * index / 32);
+  if (leadLength > 0 && leadLength < total) stops.push(leadLength);
+  const orderedStops = [...new Set(stops)].sort((a, b) => a - b);
+  for (let i = 1; i < orderedStops.length; i++) subdivide(at(orderedStops[i - 1]), at(orderedStops[i]), 0);
   points.forEach((point, index) => {
     const before = points[Math.max(0, index - 1)];
     const after = points[Math.min(points.length - 1, index + 1)];
@@ -37,7 +40,8 @@ export function createThreadTrack(path) {
     point.dx = dx / magnitude;
     point.dy = dy / magnitude;
   });
-  return { total, points };
+  const leadEnd = points.findIndex(point => point.length === leadLength);
+  return { total, points, leadEnd: leadEnd < 0 ? points.length - 1 : leadEnd };
 }
 
 export function sampleThreadTrack(track, distance) {

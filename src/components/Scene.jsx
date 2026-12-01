@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
-import { prefersReduced } from '../lib/motion';
+import { goTo, prefersReduced } from '../lib/motion';
 
 const PresentationContext = createContext({ compact: false, reduced: false, mode: 'scroll', ready: true });
 export const usePresentation = () => useContext(PresentationContext);
@@ -53,7 +53,8 @@ export function PresentationProvider({ ready, children }) {
         const panels = [...schedule.querySelectorAll('.date-panel')];
         const fraction = (panels.indexOf(target) + .5) / panels.length;
         window.scrollTo({ top: schedule.getBoundingClientRect().top + scrollY + Math.max(0, schedule.offsetHeight - innerHeight) * fraction, behavior: 'instant' });
-      } else target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      } else if (target.dataset.albumEnding) goTo(id, true);
+      else target.scrollIntoView({ block: 'start', behavior: 'instant' });
     };
     const gestures = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     gestures.forEach(type => window.addEventListener(type, stop, { passive: true, once: true }));
@@ -85,7 +86,7 @@ export function useSceneProgress(ref, { offset, mobileOffset = ['start 0.9', 'st
 
 // One timed entrance per mounted group. Observe the actual artwork/text, rather
 // than an entire long section; scrolling past a group finishes it immediately.
-export function useEnterProgress(ref, { duration = .8, delay = 0, immediate = false } = {}) {
+export function useEnterProgress(ref, { duration = .8, delay = 0, immediate = false, enabled = true } = {}) {
   const { reduced, ready } = usePresentation();
   const progress = useMotionValue(reduced || immediate ? 1 : 0);
   const state = useRef('pending');
@@ -99,7 +100,7 @@ export function useEnterProgress(ref, { duration = .8, delay = 0, immediate = fa
       return;
     }
     el.dataset.enterState = 'pending';
-    if (!ready) return;
+    if (!ready || !enabled) return;
     let observer, frame = 0, disposed = false;
     const stopWatching = () => {
       observer?.disconnect(); cancelAnimationFrame(frame);
@@ -133,7 +134,7 @@ export function useEnterProgress(ref, { duration = .8, delay = 0, immediate = fa
     schedule();
     document.fonts.ready.then(() => { if (!disposed && state.current !== 'complete') schedule(); });
     return () => { disposed = true; stopWatching(); animation.current?.stop(); animation.current = null; };
-  }, [ref, progress, duration, delay, immediate, reduced, ready]);
+  }, [ref, progress, duration, delay, immediate, enabled, reduced, ready]);
   return progress;
 }
 

@@ -32,14 +32,15 @@ export function MediaProvider({ site, children }) {
     const bride = available(site.bridePortrait), groom = available(site.groomPortrait);
     const albumLead = photos.find(photo => photo.id === site.albumLeadPhotoId)
       || photos.find(photo => photo.src === cover?.src) || photos[0] || null;
-    // Missing event images use an unused album image, never the cover again.
-    const reserved = new Set([cover, couple, bride, groom, albumLead].filter(Boolean).map(photo => photo.src));
-    for (const photo of photos) {
-      if (site.albumPreviewPhotoIds?.includes(photo.id) || photo.id === site.albumFinalPhotoId) reserved.add(photo.src);
-    }
+    // Explicit event choices may also appear in the six-photo album preview.
+    // Prefer other album images only when an event needs a fallback.
+    const reserved = new Set([cover, couple, bride?.cutout || bride, groom?.cutout || groom, albumLead].filter(Boolean).map(photo => photo.src));
+    const previewSources = new Set(photos.filter(photo => site.albumPreviewPhotoIds?.includes(photo.id) || photo.id === site.albumFinalPhotoId).map(photo => photo.src));
     const eventPhotos = Object.fromEntries((site.events || []).map(event => {
       const requested = available(event.photo);
-      const chosen = requested && !reserved.has(requested.src) ? requested : photos.find(photo => !reserved.has(photo.src)) || null;
+      const chosen = requested && !reserved.has(requested.src) ? requested
+        : photos.find(photo => !reserved.has(photo.src) && !previewSources.has(photo.src))
+        || photos.find(photo => !reserved.has(photo.src)) || null;
       if (chosen) reserved.add(chosen.src);
       return [event.id, chosen];
     }));
@@ -53,17 +54,22 @@ export function MediaProvider({ site, children }) {
 
 export const useMedia = () => useContext(MediaContext);
 
-export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', ...props }) {
+function PhotoUpdating({ photo }) {
+  return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>UPDATING</span></span> : null;
+}
+
+export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, ...props }) {
   const { fail, cover } = useMedia();
   const { ready } = usePresentation();
   if (!photo) return null;
   const enabled = ready || photo.src === cover?.src;
-  return <img {...props} className={className} src={enabled ? photo.src : undefined} alt={alt}
+  const updating = showStatus && photo.retouchStatus === 'pending';
+  return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? photo.src : undefined} alt={alt && updating ? `${alt} — Ảnh đang cập nhật` : alt} data-retouch-status={photo.retouchStatus}
     srcSet={enabled ? photo.srcSet || undefined : undefined} sizes={photo.srcSet ? sizes : undefined}
     width={photo.width || undefined} height={photo.height || undefined}
     style={{ aspectRatio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : 'auto 2 / 3', objectPosition: photo.position || '50% 40%', ...style }}
     loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"
-    onLoad={onLoad} onError={() => fail(photo.src)} />;
+    onLoad={onLoad} onError={() => fail(photo.src)} />{enabled && showStatus && <PhotoUpdating photo={photo} />}</>;
 }
 
 // A registered alpha matte hides the garden; every visible color pixel still
@@ -89,12 +95,12 @@ export function CutoutPhoto({ photo, cutout, className = '', alt, sizes }) {
 
 // Portraits keep their detail on wide stages. A subdued ambient copy fills the
 // sides; the sharp foreground stays within its frame instead of being blown up.
-export function CinemaPhoto({ photo, priority = false, decorative = false }) {
+export function CinemaPhoto({ photo, priority = false, decorative = false, showStatus = false }) {
   if (!photo) return null;
   const portrait = !photo.width || !photo.height || photo.width / photo.height < .85;
   return <div className={`cinema-photo ${portrait ? 'portrait-photo' : ''} ${photo.mobileFit === 'contain' ? 'mobile-letterbox' : ''}`}>
-    {(portrait || photo.mobileFit === 'contain') && <Photo photo={photo} className="cinema-ambient" sizes="(max-width: 700px) 50vw, 60vw" priority={false} aria-hidden="true" alt="" />}
-    <Photo photo={photo} className="cinema-subject" sizes="100vw" priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} />
+    {(portrait || photo.mobileFit === 'contain') && <Photo photo={photo} className="cinema-ambient" sizes="(max-width: 700px) 50vw, 60vw" priority={false} aria-hidden="true" alt="" showStatus={false} />}
+    <Photo photo={photo} className="cinema-subject" sizes="100vw" priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} showStatus={showStatus} />
   </div>;
 }
 

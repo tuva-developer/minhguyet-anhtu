@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { useMedia } from './Media';
 import { prefersReduced } from '../lib/motion';
 import { OPENING_TIMELINE, smoothOpening } from '../lib/openingTimeline';
+import { heartThreadPath } from '../lib/threadHeart';
 import { story } from '../data/story';
 import { usePresentation } from './Scene';
 
-const THREAD = 'M -40 140 C 100 140 202 110 275 144 C 300 158 330 190 400 238 C 400 238 515 168 516 112 C 518 60 452 40 400 100 C 348 40 282 60 284 112 C 286 168 400 238 400 238 C 478 180 558 128 840 140';
 const TIMING = { draw: 1.95, hold: 2700, deadline: 3700, fontWait: 950 };
 const titleHidden = row => ({ opacity: 0, x: row ? 30 : -30, y: 32, rotate: row ? 1 : -1 });
 const titleVisible = { opacity: 1, x: 0, y: 0, rotate: 0 };
@@ -26,6 +26,7 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
   const revealDuration = useRef(OPENING_TIMELINE.duration);
   const leftPaper = useRef(null), rightPaper = useRef(null);
   const path = useRef(null);
+  const threadId = useId();
   const length = useRef(0);
   const root = useRef(null);
   const button = useRef(null);
@@ -136,7 +137,8 @@ export default function OpeningSequence({ progress, onComplete, onReveal }) {
     <div ref={rightPaper} className="intro-paper intro-paper-right" aria-hidden="true" />
     <motion.div className="intro-content" style={{ opacity: contentOpacity }}>
       <svg className="intro-thread" viewBox="0 0 800 270" aria-hidden="true">
-        <motion.path ref={path} d={THREAD} style={{ pathLength: draw }} />
+        <use href={`#${threadId}`} className="intro-thread-edge" />
+        <motion.path id={threadId} ref={path} d={heartThreadPath} vectorEffect="non-scaling-stroke" style={{ pathLength: draw }} />
         <motion.circle r="3.5" style={{ cx: tipX, cy: tipY, opacity: tipOpacity }} />
       </svg>
       <p className={`intro-title ${fontState === 'ready' ? '' : 'uses-fallback'}`} data-font-state={fontState}>

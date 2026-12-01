@@ -15,12 +15,16 @@ parser.add_argument('--output', type=Path, default=ROOT/'public/images/preweddin
 parser.add_argument('--quality', type=int, default=90)
 parser.add_argument('--max-edge', type=int, default=3840)
 parser.add_argument('--workers', type=int, default=2)
+parser.add_argument('--update-retouched', action='store_true', help='Merge supplied retouched photos into the existing album without replacing other entries')
 args = parser.parse_args()
 selection = json.loads(args.selection.read_text(encoding='utf-8'))
-jobs = [(code, concept['id']) for concept in selection['concepts'] for code in concept['photos']]
-if len({code for code, _ in jobs}) != len(jobs):
+all_jobs = [(code, concept['id']) for concept in selection['concepts'] for code in concept['photos']]
+if len({code for code, _ in all_jobs}) != len(all_jobs):
     raise ValueError('Duplicate IDs in the selected-photo list')
 sources = {p.stem.upper():p for p in args.source.iterdir() if p.is_file() and p.suffix.lower() in {'.jpg','.jpeg','.png','.webp'}}
+jobs = [(code, concept) for code, concept in all_jobs if not args.update_retouched or code in sources]
+if not jobs:
+    raise FileNotFoundError('No selected photos found in the supplied folder')
 missing = [code for code, _ in jobs if code not in sources]
 if missing:
     raise FileNotFoundError('Missing selected photos: '+', '.join(missing))
@@ -53,22 +57,29 @@ def export(job):
     return code, {
         'src':candidates[-1][0], 'width':image.width, 'height':image.height,
         'srcSet':', '.join(f'{url} {width}w' for url,width in candidates),
-        'sourceId':code,'concept':concept,
+        'sourceId':code,'concept':concept, **({'retouched': True} if args.update_retouched else {}),
     }, {
         'id':code,'concept':concept,'source':str(source),'sourceWidth':source_size[0],'sourceHeight':source_size[1],
         'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),
         'sourceBytes':source.stat().st_size,'webpBytes':output_bytes,
     }
 
-assets, manifest = {}, {}
+assets_file = ROOT/'src/data/photo-assets.json'
+artifact = ROOT/'artifacts/prewedding'
+manifest_file = artifact/'conversion-manifest.json'
+assets = json.loads(assets_file.read_text(encoding='utf-8')) if args.update_retouched else {}
+manifest = {entry['id']:entry for entry in json.loads(manifest_file.read_text(encoding='utf-8'))} if args.update_retouched and manifest_file.exists() else {}
+if args.update_retouched and any(code not in assets for code, _ in all_jobs):
+    raise ValueError('Retouch update requires an existing complete album manifest')
+completed = 0
 with ThreadPoolExecutor(max_workers=args.workers) as pool:
     for result in as_completed([pool.submit(export,job) for job in jobs]):
         code, asset, entry = result.result()
         assets[code], manifest[code] = asset, entry
-        print(f'{len(assets):02}/{len(jobs)} {code}: {asset["width"]}x{asset["height"]}, {entry["webpBytes"]//1024} KB including variants',flush=True)
-ordered = {code:assets[code] for code,_ in jobs}
-(ROOT/'src/data/photo-assets.json').write_text(json.dumps(ordered,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-artifact = ROOT/'artifacts/prewedding'
+        completed += 1
+        print(f'{completed:02}/{len(jobs)} {code}: {asset["width"]}x{asset["height"]}, {entry["webpBytes"]//1024} KB including variants',flush=True)
+ordered = {code:assets[code] for code,_ in all_jobs}
+assets_file.write_text(json.dumps(ordered,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 artifact.mkdir(parents=True,exist_ok=True)
-(artifact/'conversion-manifest.json').write_text(json.dumps([manifest[code] for code,_ in jobs],ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-print(f'Exported {len(ordered)} selected photos. Sources unchanged. {sum(v["webpBytes"] for v in manifest.values())/1024/1024:.1f} MB including responsive variants.',flush=True)
+manifest_file.write_text(json.dumps([manifest[code] for code,_ in all_jobs if code in manifest],ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+print(f'Exported {len(jobs)} photos; album retains {len(ordered)} entries. Sources unchanged.',flush=True)

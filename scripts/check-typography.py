@@ -21,7 +21,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda e:errors.append(str(e)))
         open_site(page, args.url,wait_until='networkidle')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        fonts=page.locator('.hero-prelude,.reading-content>p,.family-role,.family-career,.scene-tabs button,.hud-scroll,.wish-form>label,.wish-form input,.storage-note,.date-primary-time>small,.screen-button').evaluate_all('(els)=>els.map(el=>({name:el.className||el.tagName,size:parseFloat(getComputedStyle(el).fontSize)}))')
+        fonts=page.locator('.hero-prelude,.reading-content>p,.family-role,.family-career,.scene-tabs button,.hud-scroll,.wish-form>label,.wish-form input,.storage-note,.invitation-address,.screen-button').evaluate_all('(els)=>els.map(el=>({name:el.className||el.tagName,size:parseFloat(getComputedStyle(el).fontSize)}))')
         assert all(font['size']>=10 for font in fonts),fonts
         assert page.locator('.wish-form input').first.evaluate('(el)=>parseFloat(getComputedStyle(el).fontSize)')>=16
         assert page.locator('.name-upper').evaluate('(el)=>parseFloat(getComputedStyle(el).fontSize)')<=120
@@ -43,7 +43,7 @@ with sync_playwright() as p:
             if name.startswith('date-'):
                 panel = page.locator(selector) if width <= 700 else page.locator('.date-panel.is-active')
                 limit=(panel.locator('.scene-hud') if width <= 700 else page.locator('.dates-stage > .scene-hud')).bounding_box()['y']
-                r=panel.locator('.date-main-copy').bounding_box()
+                r=panel.locator('.invitation-copy').bounding_box()
                 assert r['y']+r['height']<limit-4,(width,'date copy hits footer',r,limit)
         print(f'PASS {width}x{height}: readable type scale, complete names, family/event controls fit; no horizontal overflow.',flush=True)
         if width in [320,1440]:

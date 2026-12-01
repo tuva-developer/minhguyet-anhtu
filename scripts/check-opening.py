@@ -11,7 +11,7 @@ out = Path('artifacts/opening')
 out.mkdir(parents=True, exist_ok=True)
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(args=['--autoplay-policy=user-gesture-required'])
     errors = []
     for width, height in [(320,740),(390,844),(768,1024),(1440,900),(1280,600)]:
         page = browser.new_page(viewport={'width':width,'height':height})
@@ -85,7 +85,7 @@ with sync_playwright() as p:
         page.locator('.cinema-quick-date').click()
         page.wait_for_function('()=>{const el=document.getElementById("event");return Math.abs(el.getBoundingClientRect().top-parseFloat(getComputedStyle(el).scrollMarginTop))<5}')
         assert page.locator('.opening-intro').count()==0
-        print(f'PASS {width}px: thread drawing, paper reveal, interaction restored, no overflow or autoplay.',flush=True)
+        print(f'PASS {width}px: thread drawing, paper reveal, interaction restored, no overflow, browser autoplay policy respected.',flush=True)
         page.close()
 
     for action in ['click','escape']:
@@ -94,7 +94,9 @@ with sync_playwright() as p:
         page.locator('.opening-intro').wait_for(state='visible')
         page.keyboard.press('Tab')
         assert page.evaluate('document.activeElement.closest(".opening-intro")!==null')
-        if action=='click':page.locator('.intro-bottom button').click()
+        if action=='click':
+            page.locator('.intro-bottom button').click()
+            page.wait_for_function('document.querySelector("#music").currentTime > 0')
         else:page.keyboard.press('Escape')
         page.locator('.opening-intro').wait_for(state='detached',timeout=1500)
         page.wait_for_timeout(50)

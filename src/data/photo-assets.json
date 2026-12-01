@@ -48,12 +48,13 @@
     "concept": "concept-1"
   },
   "BAO_5019": {
-    "src": "/images/prewedding/bao-5019.webp?v=8eb1de6bf4",
+    "src": "/images/prewedding/bao-5019.webp?v=f87f43dc76",
     "width": 3840,
     "height": 2561,
-    "srcSet": "/images/prewedding/bao-5019-640.webp?v=9431bdbdb2 640w, /images/prewedding/bao-5019-1280.webp?v=ee76130422 1280w, /images/prewedding/bao-5019-1920.webp?v=733b678dce 1920w, /images/prewedding/bao-5019.webp?v=8eb1de6bf4 3840w",
+    "srcSet": "/images/prewedding/bao-5019-640.webp?v=bb6a40d276 640w, /images/prewedding/bao-5019-1280.webp?v=5ab85f87e9 1280w, /images/prewedding/bao-5019-1920.webp?v=1ed83295ea 1920w, /images/prewedding/bao-5019.webp?v=f87f43dc76 3840w",
     "sourceId": "BAO_5019",
-    "concept": "concept-1"
+    "concept": "concept-1",
+    "retouched": true
   },
   "BAO_5025": {
     "src": "/images/prewedding/bao-5025.webp?v=1148f61bc1",
@@ -96,12 +97,13 @@
     "concept": "concept-2"
   },
   "BAO_5271": {
-    "src": "/images/prewedding/bao-5271.webp?v=c2bed59e29",
+    "src": "/images/prewedding/bao-5271.webp?v=5181b332ec",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-5271-640.webp?v=9d89faf14a 640w, /images/prewedding/bao-5271-1280.webp?v=8a431ed9bb 1280w, /images/prewedding/bao-5271-1920.webp?v=75ff5869b0 1920w, /images/prewedding/bao-5271.webp?v=c2bed59e29 2561w",
+    "srcSet": "/images/prewedding/bao-5271-640.webp?v=86b77e9c86 640w, /images/prewedding/bao-5271-1280.webp?v=b0f14a77aa 1280w, /images/prewedding/bao-5271-1920.webp?v=4cff738b61 1920w, /images/prewedding/bao-5271.webp?v=5181b332ec 2561w",
     "sourceId": "BAO_5271",
-    "concept": "concept-2"
+    "concept": "concept-2",
+    "retouched": true
   },
   "BAO_5287": {
     "src": "/images/prewedding/bao-5287.webp?v=0f6967b9dd",
@@ -192,20 +194,22 @@
     "concept": "concept-2"
   },
   "BAO_5911": {
-    "src": "/images/prewedding/bao-5911.webp?v=0bd2c3e732",
+    "src": "/images/prewedding/bao-5911.webp?v=aed5c64dcc",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-5911-640.webp?v=8e4089add4 640w, /images/prewedding/bao-5911-1280.webp?v=a9172e7ff1 1280w, /images/prewedding/bao-5911-1920.webp?v=fc90b236c0 1920w, /images/prewedding/bao-5911.webp?v=0bd2c3e732 2561w",
+    "srcSet": "/images/prewedding/bao-5911-640.webp?v=ac5d4f908e 640w, /images/prewedding/bao-5911-1280.webp?v=0c523663b0 1280w, /images/prewedding/bao-5911-1920.webp?v=88ef4cc1b4 1920w, /images/prewedding/bao-5911.webp?v=aed5c64dcc 2561w",
     "sourceId": "BAO_5911",
-    "concept": "concept-2"
+    "concept": "concept-2",
+    "retouched": true
   },
   "BAO_5922": {
-    "src": "/images/prewedding/bao-5922.webp?v=b524275b20",
+    "src": "/images/prewedding/bao-5922.webp?v=efd29d9358",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-5922-640.webp?v=5843b3f1ff 640w, /images/prewedding/bao-5922-1280.webp?v=0bfc799350 1280w, /images/prewedding/bao-5922-1920.webp?v=ec7b3aa8fa 1920w, /images/prewedding/bao-5922.webp?v=b524275b20 2561w",
+    "srcSet": "/images/prewedding/bao-5922-640.webp?v=bc11e83539 640w, /images/prewedding/bao-5922-1280.webp?v=c09f0277b1 1280w, /images/prewedding/bao-5922-1920.webp?v=a2061808ff 1920w, /images/prewedding/bao-5922.webp?v=efd29d9358 2561w",
     "sourceId": "BAO_5922",
-    "concept": "concept-2"
+    "concept": "concept-2",
+    "retouched": true
   },
   "BAO_6000": {
     "src": "/images/prewedding/bao-6000.webp?v=e9b6b60eb9",
@@ -216,20 +220,22 @@
     "concept": "concept-3"
   },
   "BAO_6038": {
-    "src": "/images/prewedding/bao-6038.webp?v=aaf21b7689",
+    "src": "/images/prewedding/bao-6038.webp?v=1980667941",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-6038-640.webp?v=9c7ceb3907 640w, /images/prewedding/bao-6038-1280.webp?v=25d6f8e7b9 1280w, /images/prewedding/bao-6038-1920.webp?v=ca8dcd7430 1920w, /images/prewedding/bao-6038.webp?v=aaf21b7689 2561w",
+    "srcSet": "/images/prewedding/bao-6038-640.webp?v=7a6f1a798f 640w, /images/prewedding/bao-6038-1280.webp?v=acfe1ee4b0 1280w, /images/prewedding/bao-6038-1920.webp?v=858050d897 1920w, /images/prewedding/bao-6038.webp?v=1980667941 2561w",
     "sourceId": "BAO_6038",
-    "concept": "concept-3"
+    "concept": "concept-3",
+    "retouched": true
   },
   "BAO_6059": {
-    "src": "/images/prewedding/bao-6059.webp?v=0b4eea1231",
+    "src": "/images/prewedding/bao-6059.webp?v=e7b4ae49d6",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-6059-640.webp?v=2e1e24fc2e 640w, /images/prewedding/bao-6059-1280.webp?v=7565021210 1280w, /images/prewedding/bao-6059-1920.webp?v=1990b51059 1920w, /images/prewedding/bao-6059.webp?v=0b4eea1231 2561w",
+    "srcSet": "/images/prewedding/bao-6059-640.webp?v=83f693d0f5 640w, /images/prewedding/bao-6059-1280.webp?v=c32623874d 1280w, /images/prewedding/bao-6059-1920.webp?v=1228a4cc0c 1920w, /images/prewedding/bao-6059.webp?v=e7b4ae49d6 2561w",
     "sourceId": "BAO_6059",
-    "concept": "concept-3"
+    "concept": "concept-3",
+    "retouched": true
   },
   "BAO_6090": {
     "src": "/images/prewedding/bao-6090.webp?v=470dbe6552",
@@ -288,20 +294,22 @@
     "concept": "concept-4"
   },
   "BAO_6309": {
-    "src": "/images/prewedding/bao-6309.webp?v=b6a17d85ee",
+    "src": "/images/prewedding/bao-6309.webp?v=d276c1f811",
     "width": 2561,
     "height": 3840,
-    "srcSet": "/images/prewedding/bao-6309-640.webp?v=7ba2f0c67f 640w, /images/prewedding/bao-6309-1280.webp?v=6911af9cea 1280w, /images/prewedding/bao-6309-1920.webp?v=620f644f51 1920w, /images/prewedding/bao-6309.webp?v=b6a17d85ee 2561w",
+    "srcSet": "/images/prewedding/bao-6309-640.webp?v=421d0d7e58 640w, /images/prewedding/bao-6309-1280.webp?v=f2538dca12 1280w, /images/prewedding/bao-6309-1920.webp?v=871811d5e7 1920w, /images/prewedding/bao-6309.webp?v=d276c1f811 2561w",
     "sourceId": "BAO_6309",
-    "concept": "concept-4"
+    "concept": "concept-4",
+    "retouched": true
   },
   "BAO_6400": {
-    "src": "/images/prewedding/bao-6400.webp?v=a239112abc",
+    "src": "/images/prewedding/bao-6400.webp?v=bcae976e07",
     "width": 3840,
     "height": 2561,
-    "srcSet": "/images/prewedding/bao-6400-640.webp?v=83f7bb0ae6 640w, /images/prewedding/bao-6400-1280.webp?v=245032af09 1280w, /images/prewedding/bao-6400-1920.webp?v=b5fc836855 1920w, /images/prewedding/bao-6400.webp?v=a239112abc 3840w",
+    "srcSet": "/images/prewedding/bao-6400-640.webp?v=537b7e868c 640w, /images/prewedding/bao-6400-1280.webp?v=15bf797eb1 1280w, /images/prewedding/bao-6400-1920.webp?v=c6f54c5d97 1920w, /images/prewedding/bao-6400.webp?v=bcae976e07 3840w",
     "sourceId": "BAO_6400",
-    "concept": "concept-4"
+    "concept": "concept-4",
+    "retouched": true
   },
   "BAO_6431": {
     "src": "/images/prewedding/bao-6431.webp?v=54fa71cb68",

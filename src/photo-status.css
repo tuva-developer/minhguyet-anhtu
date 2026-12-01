@@ -1,0 +1,23 @@
+/* Unfinished album photos remain accessible, with one lightweight status layer. */
+.photo-surface, .viewer-surface, .reel-surface { position: relative; isolation: isolate; }
+img.is-photo-updating { filter: blur(9px); opacity: .3; }
+.montage-stage[data-phase="grid"] .montage-tile .reel-photo-button:hover img.is-photo-updating { filter: blur(9px); }
+.photo-updating {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: linear-gradient(145deg, #2d101b1a, #2d101b33);
+  pointer-events: none;
+}
+.photo-updating > span {
+  padding: 10px 14px;
+  border: 1px solid #f4eee544;
+  background: #39101e80;
+  color: #fffaf4;
+  font: 400 clamp(10px, 1.1vw, 13px)/1.4 var(--sans);
+  letter-spacing: .15em;
+  text-align: center;
+}

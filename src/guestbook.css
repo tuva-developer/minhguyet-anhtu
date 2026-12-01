@@ -19,6 +19,21 @@
 .guestbook-section .form-status { margin: 0; min-height: 0; flex: 1 1 200px; }
 .guestbook-section .form-status:empty { display: none; }
 .guestbook-section .storage-note { margin-top: 6px; }
+.guestbook-section .response-attendance, .guestbook-section .response-events { border: 0; padding: 0; margin: 12px 0 4px; min-width: 0; }
+.guestbook-section .response-attendance legend, .guestbook-section .response-events legend, .response-guests > label { color: var(--muted); font: 400 10px/1.6 var(--sans); letter-spacing: .07em; margin-bottom: 8px; }
+.response-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.response-choices > label { display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 44px; border: 1px solid #68132024; border-radius: 3px; font: 400 12px/1.5 var(--sans); cursor: pointer; }
+.response-choices > label:has(input:checked) { border-color: #68132080; background: #68132008; color: var(--wine); }
+.guestbook-section .response-choices input { width: 15px; height: 15px; flex: 0 0 auto; margin: 0; accent-color: var(--wine); }
+.response-choices small { display: block; color: var(--muted); font: 400 10px/1.5 var(--sans); }
+.response-details { display: grid; grid-template-columns: minmax(0, 1fr) 145px; gap: 14px; align-items: end; margin-bottom: 10px; }
+.response-details .response-events { margin-top: 4px; }
+.response-guests > label { display: block; }
+.response-guests select { min-height: 44px; }
+.guestbook-section .response-retry { background: transparent; color: var(--wine); min-height: 44px; padding: 8px 0; font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+.guestbook-section button:disabled { cursor: wait; opacity: .65; }
+.response-sharing { color: var(--muted); font: 400 11px/1.7 var(--sans); margin-top: 5px; }
+@media (max-width: 1100px) { .response-details { grid-template-columns: minmax(0, 1fr); } .response-guests { max-width: 200px; } }
 .guestbook-section .wish-board {
   min-height: 0; align-self: start; padding: 20px 16px 16px; background-color: #cbb391;
   background-image: radial-gradient(ellipse at 20% 30%, #7c573a24 .7px, transparent 1px),
@@ -60,7 +75,9 @@
 .guestbook-section .note-pin::before { content: ''; position: absolute; top: 11px; left: 13.5px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #d18d91 0 10%, #8d2938 35%, var(--wine) 68%, #3d0d17); box-shadow: 1px 2px 2px #533b2940; }
 .guestbook-section .note-pin::after { content: ''; position: absolute; top: 19px; left: 18.5px; width: 1px; height: 4px; background: #5a4336; rotate: -25deg; transform-origin: top; }
 .wish-read-arrow { position: absolute; right: 9px; bottom: 8px; color: var(--wine); }
-.guestbook-section .empty-notes { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 36px 12px; font-size: 23px; }
+.guestbook-section .empty-notes { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 36px 12px; font-size: 23px; text-align: center; }
+.wish-board-feedback { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 12px; }
+.wish-board-reload { min-height: 44px; padding: 6px; font-size: 12px; background: transparent; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
 .guestbook-section .section-bottom { margin-top: 16px; padding-top: 10px; }
 /* The reader is an open paper letter; only the message scrolls when necessary. */
 .modal-backdrop.note-backdrop { padding: 24px; background: #230b16c9; backdrop-filter: blur(12px); }

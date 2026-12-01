@@ -1,105 +1,62 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
-import { CinemaPhoto, useMedia } from './Media';
-import { usePresentation, useSceneMedia, useSoftScroll } from './Scene';
+import { useMotionValue, useScroll, useTransform } from 'framer-motion';
+import { useMedia } from './Media';
+import { usePresentation, useSoftScroll } from './Scene';
 import ThreadCat from './ThreadCat';
+import { placeHeartThread } from '../lib/threadHeart';
 import { createThreadTrack } from '../lib/threadTrack';
+import useLetterTransfer from '../lib/useLetterTransfer';
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const mix = (a, b, p) => a + (b - a) * p;
 const smooth = value => { const p = clamp(value); return p * p * p * (p * (p * 6 - 15) + 10); };
 const StoryFlowContext = createContext(null);
-const HANDOFF = .08;
 export const useStoryFlow = () => useContext(StoryFlowContext);
 
-// The cover owns its local frame. This camera starts with the letter and travels
-// into the album; it never carries a photograph across the profile page.
-// Measurements are document coordinates; image loading never drives the timeline.
+// The letter stays in its native mount while reading; its whole paper frame
+// transfers to the album only at the end of the page.
 export function StoryFlow({ children }) {
   const ref = useRef(null);
   const { couple, albumLead, photos } = useMedia();
-  const letterPhoto = couple || albumLead;
-  const { compact, reduced } = usePresentation();
-  const mediaReady = useSceneMedia(ref, '.reading-film');
+  const { compact, reduced, ready } = usePresentation();
+  useLetterTransfer(ref, Boolean(ready && !compact && !reduced && couple && albumLead), `${couple?.src}|${albumLead?.src}`);
   const { scrollY } = useScroll();
   const softY = useSoftScroll(scrollY, window.innerHeight * .85, .1);
-  const [geometry, setGeometry] = useState(null);
+  const [album, setAlbum] = useState(null);
+  const albumPhotoOpacity = useMotionValue(1);
   useEffect(() => {
-    if (compact) { setGeometry(null); return; }
+    if (compact || reduced) { setAlbum(null); return; }
     const root = ref.current;
-    function measure() {
-      const scene = selector => {
-        const el = root.querySelector(selector);
-        return el ? { top: el.getBoundingClientRect().top + window.scrollY, travel: Math.max(1, el.offsetHeight - innerHeight) } : null;
-      };
-      setGeometry({ w: root.clientWidth, h: innerHeight, letter: scene('.reading-film'), album: scene('.reel-film') });
-    }
+    const measure = () => {
+      const el = root.querySelector('.reel-film');
+      const next = el ? { top: el.getBoundingClientRect().top + window.scrollY, travel: Math.max(1, el.offsetHeight - innerHeight) } : null;
+      setAlbum(previous => previous?.top === next?.top && previous?.travel === next?.travel ? previous : next);
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     window.addEventListener('resize', measure);
     measure();
     return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, [photos.length, scrollY, compact]);
-  const frame = useTransform(softY, value => {
-    if (!geometry) return { x: 0, y: 0, width: 0, height: 0, rotate: 0, radius: 0, opacity: 0 };
-    const { w, h, letter, album } = geometry;
-    const portrait = { x: w * .65, y: h * .2, width: w * .29, height: h * .62, rotate: 4, radius: 2 };
-    // Match the first album tile exactly before ownership switches: its center
-    // is at 52.5vh and its height is 59vh (top = 23vh).
-    const stack = { x: w * .35, y: h * .23, width: w * .30, height: h * .59, rotate: -6, radius: 0 };
-    // Arrive with the letter's own page instead of reappearing at a fixed screen
-    // position. Before that page enters, this frame is completely offscreen.
-    const arrival = smooth((value - letter.top + h * .65) / (h * .65));
-    const end = album ? album.top + album.travel * HANDOFF : letter.top + letter.travel;
-    const t = album ? smooth((value - letter.top - letter.travel * .5) / Math.max(1, end - letter.top - letter.travel * .5)) : 0;
-    const result = Object.fromEntries(Object.keys(portrait).map(key => [key, mix(portrait[key], stack[key], t)]));
-    result.y += Math.max(0, letter.top - value) + (1 - arrival) * h * .05;
-    result.rotate += (1 - arrival) * -9;
-    // Never crossfade two photos at different screen positions. The traveling
-    // image owns the frame until it docks; then only the album tile is painted.
-    if (album) result.opacity = value >= end ? 0 : arrival;
-    else {
-      const exit = Math.max(0, value - end);
-      result.y -= exit;
-      result.opacity = arrival * (1 - smooth(exit / (h * .8)));
-    }
-    return result;
-  });
-  const x = useTransform(frame, v => v.x), y = useTransform(frame, v => v.y);
-  const width = useTransform(frame, v => v.width), height = useTransform(frame, v => v.height);
-  const rotate = useTransform(frame, v => v.rotate), borderRadius = useTransform(frame, v => v.radius);
-  const opacity = useTransform(frame, v => v.opacity);
-  const leadOpacity = useTransform(softY, value => {
-    if (!geometry?.album || !albumLead) return 0;
-    const { letter, album } = geometry;
-    const start = letter.top + letter.travel * .65;
-    return smooth((value - start) / Math.max(1, album.top - start));
-  });
-  const albumProgress = useTransform(softY, value => geometry?.album ? clamp((value - geometry.album.top) / geometry.album.travel) : 0);
-  const albumPhotoOpacity = useTransform(softY, value => {
-    if (!letterPhoto || reduced) return 1;
-    return geometry?.album && value >= geometry.album.top + geometry.album.travel * HANDOFF ? 1 : 0;
-  });
-  return <StoryFlowContext.Provider value={compact ? null : { albumProgress, albumPhotoOpacity, leadSrc: albumLead?.src }}><div ref={ref} className={`story-flow ${letterPhoto && !reduced && !compact ? 'has-travel-photo' : ''}`}>
-    {children}
-    {letterPhoto && !reduced && !compact && <motion.div className="travel-photo" aria-hidden="true" style={{ x, y, width, height, rotate, borderRadius, opacity }}>
-      <div className="travel-photo-layer travel-letter-layer" data-photo-id={letterPhoto.id}>{mediaReady && <CinemaPhoto photo={letterPhoto} decorative />}</div>
-      {albumLead && albumLead.src !== letterPhoto.src && <motion.div className="travel-photo-layer travel-album-layer" data-photo-id={albumLead.id} style={{ opacity: leadOpacity }}>{mediaReady && <CinemaPhoto photo={albumLead} decorative />}</motion.div>}
-      <div className="travel-photo-shade" />
-    </motion.div>}
-  </div></StoryFlowContext.Provider>;
+  }, [photos.length, compact, reduced]);
+  const albumProgress = useTransform(softY, value => album ? clamp((value - album.top) / album.travel) : 0);
+  return <StoryFlowContext.Provider value={compact || reduced ? null : { albumProgress, albumPhotoOpacity, leadSrc: albumLead?.src }}>
+    <div ref={ref} className="story-flow">{children}</div>
+  </StoryFlowContext.Provider>;
 }
 
 export function RedThread({ target }) {
   const { compact, reduced } = usePresentation();
   const path = useRef(null);
+  const leadPath = useRef(null);
+  const edge = useRef(null);
+  const threadGroup = useRef(null);
   const viewport = useRef(null);
   const [track, setTrack] = useState(null);
-  const [size, setSize] = useState({ w: 1000, h: 1000, viewH: innerHeight, paths: '', origin: 0, lanes: [] });
-  const { scrollY } = useScroll();
-  const touchScroll = useMotionValue(0);
-  const touchPosition = useMotionValue({ distance: 0, viewportY: 0, offset: 0 });
+  const [size, setSize] = useState({ w: 1000, h: 1000, viewH: innerHeight, paths: '', lead: '', origin: 0, lanes: [], endY: 0 });
+  const scrollPosition = useMotionValue(0);
+  const position = useMotionValue({ distance: 0, offset: 0 });
   useEffect(() => {
+    if (reduced) return;
     const root = target.current;
     let disposed = false;
     function measure() {
@@ -111,15 +68,18 @@ export function RedThread({ target }) {
         return { top: el.getBoundingClientRect().top + window.scrollY, lane: Number.isFinite(lane) ? lane : .74 };
       });
       let paths = `M ${w * .53} 90`;
+      let closingLead = '';
       let previousY = 90;
       scenes.forEach((el, index) => {
         const top = el.getBoundingClientRect().top + window.scrollY - origin;
         const bottom = top + el.offsetHeight;
         const side = index % 2 ? .035 : .965;
         if (el.id === 'closing') {
-          const rings = el.querySelector('.closing-rings svg').getBoundingClientRect();
-          const endY = rings.top + window.scrollY - origin + rings.height * .45;
-          paths += ` C ${w * side} ${mix(previousY, endY, .3)}, ${w * side} ${endY}, ${rings.left} ${endY}`;
+          const bounds = el.querySelector('.closing-heart').getBoundingClientRect();
+          const heart = placeHeartThread(bounds.left, bounds.top + window.scrollY - origin, bounds.width, side > .5);
+          const [x, y] = heart.start;
+          closingLead = paths;
+          paths += ` C ${w * side} ${mix(previousY, y, .64)}, ${mix(w * side, x, .6)} ${y}, ${x} ${y}${heart.curves}`;
           return;
         }
         const height = el.offsetHeight;
@@ -133,22 +93,24 @@ export function RedThread({ target }) {
         previousY = bottom - Math.min(30, height * .025);
       });
       const viewH = viewport.current?.clientHeight || innerHeight;
-      setSize(current => current.w === w && current.h === h && current.viewH === viewH && current.paths === paths && current.origin === origin && JSON.stringify(current.lanes) === JSON.stringify(lanes) ? current : { w, h, viewH, paths, origin, lanes });
+      const scrolling = document.scrollingElement;
+      const endY = scrolling.scrollHeight - scrolling.clientHeight + viewH * (lanes.at(-1)?.lane ?? .74) - origin;
+      setSize(current => current.w === w && current.h === h && current.viewH === viewH && current.paths === paths && current.lead === closingLead && current.origin === origin && current.endY === endY && JSON.stringify(current.lanes) === JSON.stringify(lanes) ? current : { w, h, viewH, paths, lead: closingLead, origin, lanes, endY });
     }
     const observer = new ResizeObserver(measure); observer.observe(root);
     window.addEventListener('resize', measure); measure();
     document.fonts.ready.then(() => { if (!disposed) measure(); });
     return () => { disposed = true; observer.disconnect(); window.removeEventListener('resize', measure); };
-  }, [target]);
+  }, [target, reduced]);
   useLayoutEffect(() => {
     if (!path.current || !size.paths || reduced) return;
-    setTrack(createThreadTrack(path.current));
-  }, [size.paths, reduced]);
+    setTrack(createThreadTrack(path.current, leadPath.current?.getTotalLength()));
+  }, [size.paths, size.lead, compact, reduced]);
   // Desktop shares one viewport layer; mobile lets the browser scroll the
   // document path natively. Both use the same position for the line and cat,
   // with follow-through reserved for the cat's tilt/trot.
   const locate = scroll => {
-    if (!track) return { distance: 0, viewportY: 0, offset: size.origin - scroll };
+    if (!track) return 0;
     // Match the path to a visible document position instead of equating its arc
     // length to page height. Wide curves would otherwise send the cat offscreen.
     let lane = .74;
@@ -158,48 +120,54 @@ export function RedThread({ target }) {
       lane = mix(lane, next.lane, smooth((scroll - start) / (size.viewH * .6)));
     }
     const targetY = scroll + size.viewH * lane - size.origin;
-    const points = track.points;
-    const result = distance => ({ distance, viewportY: Math.max(points[0].y, Math.min(points[points.length - 1].y, targetY)) + size.origin - scroll, offset: size.origin - scroll });
-    if (targetY <= points[0].y) return result(0);
-    if (targetY >= points[points.length - 1].y) return result(track.total);
-    let low = 0, high = points.length - 1;
+    const { points, leadEnd } = track;
+    if (targetY <= points[0].y) return 0;
+    const handoff = points[leadEnd];
+    if (targetY >= handoff.y) {
+      // The closing curve loops back up. Follow its length from the handoff
+      // so reversing the scroll unwinds the same line under the cat.
+      const progress = clamp((targetY - handoff.y) / Math.max(1, size.endY - handoff.y));
+      return mix(handoff.length, track.total, progress);
+    }
+    let low = 0, high = leadEnd;
     while (high - low > 1) {
       const middle = (low + high) >> 1;
       if (points[middle].y < targetY) low = middle;
       else high = middle;
     }
     const ratio = clamp((targetY - points[low].y) / Math.max(.0001, points[high].y - points[low].y));
-    return result(points[low].length + (points[high].length - points[low].length) * ratio);
+    return mix(points[low].length, points[high].length, ratio);
   };
-  const fixedPosition = useTransform(scrollY, locate);
-  const position = compact ? touchPosition : fixedPosition;
   useLayoutEffect(() => {
-    if (!compact || reduced) return;
+    if (reduced) return;
     const update = () => {
       const scroll = window.scrollY;
-      touchScroll.set(scroll);
-      const next = locate(scroll);
-      touchPosition.set(next);
-      if (path.current) path.current.style.strokeDasharray = `${track?.total ? next.distance / track.total : 0}px 1px`;
+      const distance = locate(scroll);
+      const offset = compact ? 0 : size.origin - scroll;
+      scrollPosition.set(scroll);
+      position.set({ distance, offset });
+      threadGroup.current?.setAttribute('transform', `translate(0 ${offset})`);
+      const dash = `${track?.total ? distance / track.total : 0}px 1px`;
+      if (path.current) path.current.style.strokeDasharray = dash;
+      if (edge.current) edge.current.style.strokeDasharray = dash;
     };
-    // A passive native event writes both anchors before paint, without routing
-    // the line translation through Framer's derived/render frame queues.
+    // Update the tip and the cat in the same scroll event. The desktop path
+    // stays in SVG coordinates so its stroke remains sharp during translation.
     window.addEventListener('scroll', update, { passive: true });
     update();
     return () => window.removeEventListener('scroll', update);
-  }, [compact, reduced, track, size, touchPosition, touchScroll]);
-  const distance = useTransform(position, value => value.distance);
-  const viewportY = useTransform(position, value => value.viewportY);
-  const offset = useTransform(position, value => value.offset);
-  const length = useTransform(distance, value => track?.total ? value / track.total : 0);
+  }, [compact, reduced, track, size, position, scrollPosition]);
   if (reduced) return null;
   return <>
     <div ref={viewport} aria-hidden="true" style={{ position: 'fixed', width: 0, height: '100svh', visibility: 'hidden', pointerEvents: 'none' }} />
-    {compact ? <svg className="red-thread" viewBox={`0 0 ${size.w} ${size.h}`} width={size.w} height={size.h} aria-hidden="true">
-      <path className="thread-shadow" d={size.paths} /><path ref={path} d={size.paths} pathLength="1" style={{ strokeDasharray: '0px 1px' }} />
-    </svg> : <svg className="red-thread" viewBox={`0 0 ${size.w} ${size.viewH}`} width={size.w} height={size.viewH} style={{ position: 'fixed' }} aria-hidden="true">
-      <motion.g style={{ y: offset }}><path className="thread-shadow" d={size.paths} /><motion.path ref={path} d={size.paths} style={{ pathLength: length }} /></motion.g>
-    </svg>}
-    <ThreadCat movement={compact ? touchScroll : scrollY} viewportY={compact ? undefined : viewportY} nativePosition={compact ? touchPosition : undefined} distance={distance} track={track} width={size.w} />
+    <svg className="red-thread" viewBox={`0 0 ${size.w} ${compact ? size.h : size.viewH}`} width={size.w} height={compact ? size.h : size.viewH} style={compact ? undefined : { position: 'fixed' }} aria-hidden="true">
+      {size.lead && <path ref={leadPath} d={size.lead} visibility="hidden" />}
+      <g ref={threadGroup}>
+        <path className="thread-shadow" d={size.paths} />
+        <path ref={edge} className="thread-edge" d={size.paths} pathLength="1" strokeDasharray="0 1" />
+        <path ref={path} d={size.paths} pathLength="1" strokeDasharray="0 1" />
+      </g>
+    </svg>
+    <ThreadCat movement={scrollPosition} position={position} fixed={!compact} track={track} width={size.w} />
   </>;
 }

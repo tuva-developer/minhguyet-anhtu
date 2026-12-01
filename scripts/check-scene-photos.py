@@ -63,11 +63,8 @@ with sync_playwright() as p:
             panel.locator('.date-backdrop img').evaluate('el=>el.decode()')
             assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
             page.screenshot(path=str(out/f'{width}-{event["id"]}.png'))
-            assert panel.locator('.date-actions button').count()==1
-            panel.locator('.date-rsvp-link').click()
-            assert page.get_by_role('dialog').is_visible()
-            page.keyboard.press('Escape')
-            page.wait_for_timeout(300)
+            assert panel.locator('.date-actions button').count()==0
+            assert event['time'] in panel.locator('.invitation-times').inner_text()
         print(f'PASS {width}px: distinct scene photos, forward/reverse blending, three invitations and readable layout.',flush=True)
         page.close()
 

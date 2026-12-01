@@ -1,0 +1,70 @@
+/* Invitation typography stays together and leaves the photograph unobstructed. */
+.invitation-scene { --invitation-rule: #f4eee538; --invitation-muted: #f4eee5c2; }
+.invitation-scene .date-backdrop > img { object-position: var(--date-photo-position, 50% 37%) !important; }
+.invitation-scene.date-theme-1 { --invitation-rule: #68132030; --invitation-muted: #70594e; background: var(--profile-paper); }
+.invitation-copy { position: absolute; z-index: 4; left: 6%; top: 52%; translate: 0 -50%; width: 43%; max-width: 600px; }
+.invitation-heading { margin-bottom: 26px; }
+.invitation-heading > span { display: block; color: var(--invitation-muted); font: 400 10px/1.6 var(--sans); letter-spacing: .14em; }
+.invitation-heading h2 { margin: 10px 0 0; font: 400 clamp(48px, 5.4vw, 86px)/1.08 var(--serif); letter-spacing: -.035em; text-wrap: balance; }
+.invitation-calendar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 0; margin-bottom: 24px; border-block: 1px solid var(--invitation-rule); }
+.invitation-calendar time { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; font: 400 clamp(42px, 4.8vw, 70px)/1 var(--serif); letter-spacing: -.035em; }
+.invitation-calendar time > i { color: var(--invitation-muted); font-size: .5em; font-style: normal; }
+.invitation-calendar .invitation-date-year { margin-left: 7px; font: 400 14px/1.4 var(--sans); letter-spacing: .04em; }
+.invitation-weekday { flex-shrink: 0; color: var(--invitation-muted); font: 400 10px/1.5 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.invitation-location { margin-bottom: 24px; }
+.invitation-detail-label, .invitation-times dt { display: block; color: var(--invitation-muted); font: 400 10px/1.5 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.invitation-location > p { margin-top: 5px; font: 400 26px/1.3 var(--serif); }
+.invitation-address { display: block; color: var(--invitation-muted); margin-top: 5px; font: 300 12px/1.6 var(--sans); }
+.invitation-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; }
+.invitation-times > div + div { border-left: 1px solid var(--invitation-rule); padding-left: 24px; }
+.invitation-times dd { margin: 7px 0 0; font: 400 44px/1.05 var(--serif); letter-spacing: -.025em; font-variant-numeric: lining-nums tabular-nums; }
+@media (min-width: 701px) {
+  .dates-film { --thread-cat-lane: .84; }
+  #event-tan-hon .invitation-copy { left: auto; right: 6%; text-align: right; }
+  #event-tan-hon .invitation-calendar { flex-direction: row-reverse; }
+  #event-tan-hon .date-scene-number { left: auto; right: 6%; text-align: right; }
+  #event-tan-hon .date-backdrop-shade { background: linear-gradient(270deg, var(--profile-paper) 0%, color-mix(in srgb, var(--profile-paper) 94%, transparent) 32%, color-mix(in srgb, var(--profile-paper) 82%, transparent) 46%, color-mix(in srgb, var(--profile-paper) 44%, transparent) 72%, color-mix(in srgb, var(--profile-paper) 12%, transparent) 100%); }
+  .dates-stage[data-active="1"] > .scene-hud > div:first-child { color: var(--paper); text-shadow: 0 1px 8px #2f282580; }
+}
+@media (min-width: 701px) and (max-height: 700px) {
+  .invitation-copy { top: 110px; bottom: 74px; translate: none; width: 45%; display: flex; flex-direction: column; justify-content: center; }
+  .invitation-heading { margin-bottom: 14px; }
+  .invitation-heading h2 { font-size: 48px; }
+  .invitation-calendar { padding-block: 12px; margin-bottom: 14px; }
+  .invitation-calendar time { font-size: 44px; }
+  .invitation-location { margin-bottom: 16px; }
+  .invitation-location > p { font-size: 22px; }
+  .invitation-times dd { font-size: 36px; }
+  .invitation-scene .date-scene-number { top: 86px; }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  .invitation-copy { top: 100px; bottom: 64px; }
+  .invitation-heading { margin-bottom: 8px; }
+  .invitation-heading > span, .invitation-address { display: none; }
+  .invitation-heading h2 { margin: 0; font-size: 34px; }
+  .invitation-calendar { padding-block: 8px; margin-bottom: 12px; }
+  .invitation-calendar time { font-size: 30px; }
+  .invitation-location { margin-bottom: 12px; }
+  .invitation-location > p { font-size: 18px; }
+  .invitation-detail-label, .invitation-times dt, .invitation-weekday { font-size: 9px; }
+  .invitation-times dd { margin-top: 4px; font-size: 28px; }
+}
+@media (max-width: 700px) {
+  .dates-stage .invitation-scene { grid-template-rows: var(--mobile-date-photo-height) minmax(min-content, 1fr) auto; }
+  .invitation-scene .invitation-copy { position: relative; grid-row: 2; inset: auto; translate: none; width: 100%; max-width: none; min-height: 0; align-self: center; }
+  .invitation-heading { margin-bottom: 12px; }
+  .invitation-heading > span { font-size: 9px; line-height: 1.5; letter-spacing: .1em; }
+  .invitation-heading h2 { margin-top: 6px; font-size: clamp(30px, 9vw, 38px); line-height: 1.05; }
+  .invitation-calendar { padding-block: 10px; margin-bottom: 12px; gap: 12px; }
+  .invitation-calendar time { gap: 6px; font-size: 36px; }
+  .invitation-calendar .invitation-date-year { margin-left: 4px; font-size: 11px; }
+  .invitation-weekday { font-size: 9px; letter-spacing: .04em; }
+  .invitation-location { margin-bottom: 14px; }
+  .invitation-detail-label, .invitation-times dt { font-size: 9px; line-height: 1.5; }
+  .invitation-location > p { font-size: 20px; margin-top: 3px; line-height: 1.25; }
+  .invitation-address { font-size: 10.5px; line-height: 1.45; margin-top: 3px; }
+  .invitation-times { gap: 16px; }
+  .invitation-times > div + div { padding-left: 16px; }
+  .invitation-times dd { margin-top: 5px; font-size: 32px; line-height: 1.1; }
+  .invitation-scene .scene-hud { grid-row: 3; }
+}

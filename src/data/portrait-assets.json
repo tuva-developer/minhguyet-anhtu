@@ -1,15 +1,16 @@
 {
   "bride": {
-    "src": "/images/prewedding/bao-4610.webp?v=24f6864773",
-    "width": 2561,
-    "height": 3840,
-    "sourceId": "BAO_4610",
-    "maskSrc": "/images/portraits/bao-4610-bride-mask.png?v=069502b232"
+    "src": "/images/portraits/bride-profile.webp?v=786175786d",
+    "width": 1086,
+    "height": 1448,
+    "outlined": true,
+    "sourceFile": "Ảnh ChatGPT 20_11_59 1 thg 12, 2026-2.png"
   },
   "groom": {
-    "src": "/images/portraits/bao-6309-groom-cutout.webp?v=f190f8dfe9",
-    "width": 1277,
-    "height": 1231,
-    "sourceId": "BAO_6309"
+    "src": "/images/portraits/groom-profile.webp?v=0c76c79527",
+    "width": 1086,
+    "height": 1448,
+    "outlined": true,
+    "sourceFile": "Ảnh ChatGPT 20_11_57 1 thg 12, 2026-1.png"
   }
 }

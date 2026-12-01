@@ -92,8 +92,8 @@ with sync_playwright() as p:
             expect(page.locator('.dates-stage')).to_have_attribute('data-active',str(i))
             assert page.locator('.date-panel.is-active').evaluate('(el)=>getComputedStyle(el).isolation')=='isolate'
             shot(page,f'desktop-date-{i+1}')
-            assert page.locator('.date-panel.is-active .date-actions button').count()==1
-        page.locator('.date-panel.is-active').get_by_role('button',name='Mình có hẹn nhé').click()
+            assert page.locator('.date-panel.is-active .date-actions button').count()==0
+        page.locator('.header-rsvp').click()
         page.get_by_role('dialog',name='Xác nhận tham dự').get_by_label('TÊN CỦA BẠN',exact=True).fill('Khách mới')
         page.get_by_label('SỐ NGƯỜI THAM DỰ',exact=True).select_option('3')
         page.get_by_role('button',name='Gửi xác nhận',exact=True).click()
