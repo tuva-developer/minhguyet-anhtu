@@ -1,4 +1,4 @@
-"""Fullscreen mobile wedding cards: real touch swipes, bottom tabs and exits."""
+"""Fullscreen mobile wedding cards: native touch scrolling, bottom tabs and exits."""
 import argparse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -19,6 +19,7 @@ with sync_playwright() as p:
         nav = page.locator('.mobile-date-nav')
         ids = page.locator('.date-panel').evaluate_all('els=>els.map(el=>el.id)')
         for panel in page.locator('.date-panel').all():
+            assert panel.get_attribute('data-scene-mode') == 'static'
             assert abs(panel.bounding_box()['height'] + nav.bounding_box()['height'] + 66 - height) < 2
             copy = panel.locator('.invitation-copy').bounding_box()
             hud = panel.locator('.scene-hud').bounding_box()
@@ -42,24 +43,28 @@ with sync_playwright() as p:
                 page.wait_for_timeout(16)
             moved = page.evaluate('scrollY') - before
             assert moved * (1 if up else -1) > 40, (width, height, up, moved)
+            # Pause with the finger down to isolate release from native fling momentum.
+            page.wait_for_timeout(250)
             session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+            page.wait_for_timeout(450)
+            assert abs(page.evaluate('scrollY') - before - moved) < 20
 
         aligned(0)
-        swipe(True); aligned(1)
-        swipe(True); aligned(2)
-        swipe(False); aligned(1)
+        swipe(True)
+        assert page.locator('.date-panel').first.bounding_box()['y'] < 0
+        nav.locator('button').nth(1).tap(); aligned(1)
+        swipe(True)
+        nav.locator('button').nth(2).tap(); aligned(2)
+        swipe(False)
         nav.locator('button').nth(0).tap(); aligned(0)
         assert page.locator('#event .date-rsvp-link, #event .date-actions').count() == 0
-        aligned(0)
         swipe(False)
-        page.wait_for_function('''() => {
-            const promise = document.getElementById("promise");
-            return Math.abs(promise.getBoundingClientRect().top - parseFloat(getComputedStyle(promise).scrollMarginTop)) < 2;
-        }''')
-        page.wait_for_timeout(150)
+        assert page.locator('.date-panel').first.bounding_box()['y'] > 150
         page.locator('#event').evaluate('el=>el.scrollIntoView({behavior:"instant"})'); aligned(0)
         nav.locator('button').nth(2).tap(); aligned(2)
         swipe(True)
+        assert page.locator('#wishes').bounding_box()['y'] < height
+        page.locator('.date-panel').last.locator('.hud-scroll').tap()
         page.wait_for_function('document.getElementById("wishes").getBoundingClientRect().top<80')
         page.wait_for_timeout(350)
         # Keyboard navigation still leaves this region without snap confinement.
@@ -74,7 +79,7 @@ with sync_playwright() as p:
             assert page.locator('.mobile-date-nav').count() == 0
             assert page.locator('.dates-stage > .scene-hud .date-tabs button').count() == 3
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        print(f'PASS {width}x{height}/reduced={reduced}: one viewport per card, swipe forward/back, tabs, boundary exits and global navigation.', flush=True)
+        print(f'PASS {width}x{height}/reduced={reduced}: native swipe without snapping, tabs, boundary exits and global navigation.', flush=True)
         page.close()
     assert not errors, errors
     browser.close()

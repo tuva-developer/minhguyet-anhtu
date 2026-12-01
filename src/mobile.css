@@ -60,10 +60,9 @@
   .mobile-date-nav { position: sticky; top: auto; bottom: 0; z-index: 30; display: flex; gap: 8px; min-height: var(--mobile-date-nav-height); padding: 4px 6% calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--wine); color: var(--paper); border-top: 1px solid #f4eee526; box-shadow: 0 -6px 20px #2b0b1126; }
   .mobile-date-nav button { flex: 1; min-width: 0; min-height: 44px; padding: 10px 0; background: transparent; border-bottom: 2px solid transparent; font-size: 11px; line-height: 1.5; color: inherit; }
   .mobile-date-nav button[aria-current] { color: #e2b998; border-bottom-color: currentColor; }
-  .dates-stage .date-panel { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--mobile-date-photo-height) auto minmax(min-content, 1fr) auto; gap: 12px; min-height: var(--mobile-date-card-height); height: auto; padding: 0 7% 12px; scroll-margin-top: 66px; box-shadow: none; transform: none; pointer-events: auto; touch-action: pan-x pinch-zoom; }
-  .dates-stage .date-panel[data-free-scroll="true"] { touch-action: pan-y pinch-zoom; }
+  .dates-stage .date-panel { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--mobile-date-photo-height) auto minmax(min-content, 1fr) auto; gap: 12px; min-height: var(--mobile-date-card-height); height: auto; padding: 0 7% 12px; scroll-margin-top: 66px; box-shadow: none; transform: none; pointer-events: auto; }
   .date-panel::before { content: ''; grid-row: 1; height: 100%; min-height: 0; }
-  .date-panel .date-backdrop { top: 0; height: var(--mobile-date-photo-height); bottom: auto; transform-origin: left center; }
+  .date-panel .date-backdrop { top: 0; height: var(--mobile-date-photo-height); bottom: auto; }
   .date-panel .date-backdrop-shade { top: 0; bottom: auto; height: var(--mobile-date-photo-height); background: linear-gradient(180deg, #0000001f, transparent 45%, #00000014); pointer-events: none; }
   .date-panel .date-scene-number { top: 16px; color: var(--paper); text-shadow: 0 1px 6px #0009; }
   .date-panel .date-giant { position: relative; grid-row: 2; inset: auto; width: 100%; margin: 0; transform: none !important; }
