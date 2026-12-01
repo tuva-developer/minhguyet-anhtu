@@ -29,7 +29,7 @@ with sync_playwright() as p:
     for width, height in [(390, 844), (1440, 900)]:
         groups = [('.reading-content', '.reading-rule'), ('.family-spread', '.family-subject-frame'), ('.wave-type', '.wave-row')]
         if width <= 700:
-            groups = [('.reading-image', '.reading-image'), groups[0], ('.montage-space', '.mobile-album-tile'), *groups[1:]]
+            groups = [('.reading-image', '.reading-image'), groups[0], ('.mobile-album-tile:first-child', '.mobile-album-tile:first-child button'), *groups[1:]]
         for target, artwork in groups:
             page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=width <= 700, is_mobile=width <= 700)
             page.on('pageerror', lambda error: errors.append(str(error)))
@@ -44,13 +44,15 @@ with sync_playwright() as p:
             scroll = page.evaluate('scrollY')
             page.wait_for_timeout(1300)
             expect(page.locator(target)).to_have_attribute('data-enter-state', 'complete')
+            if target.startswith('.mobile-album-tile'):
+                expect(page.locator('.mobile-album-tile').last).to_have_attribute('data-enter-state', 'pending')
             final = pose(page, artwork)
             assert early != final, (width, target, early, final)
             assert abs(page.evaluate('scrollY') - scroll) < 1
             park(page, target, .9); page.wait_for_timeout(200)
             park(page, target, .55); page.wait_for_timeout(200)
             assert pose(page, artwork) == final, (width, target, 'entry replayed on reverse')
-            for resized in [700, 701, width]:
+            for resized in ([700, width] if target.startswith('.mobile-album-tile') else [700, 701, width]):
                 page.set_viewport_size({'width': resized, 'height': height})
                 page.wait_for_timeout(80)
                 expect(page.locator(target)).to_have_attribute('data-enter-state', 'complete')
@@ -83,13 +85,13 @@ with sync_playwright() as p:
     page.goto(args.url, wait_until='domcontentloaded')
     expect(page.locator('.opening-intro')).to_be_visible()
     page.wait_for_timeout(300)
-    for target in ['.reading-content', '.montage-space', '.family-spread', '.wave-type', '.closing-rings']:
+    for target in ['.reading-content', '.mobile-album-tile:first-child', '.family-spread', '.wave-type', '.closing-rings']:
         expect(page.locator(target)).to_have_attribute('data-enter-state', 'pending')
     assert page.locator('.opening-intro .thread-cat').count() == 0
     page.locator('.intro-open').click()
     page.locator('.opening-intro').wait_for(state='detached')
     page.emulate_media(reduced_motion='reduce')
-    for target in ['.reading-content', '.montage-space', '.family-spread', '.wave-type', '.closing-rings']:
+    for target in ['.reading-content', '.mobile-album-tile:first-child', '.family-spread', '.wave-type', '.closing-rings']:
         expect(page.locator(target)).to_have_attribute('data-enter-state', 'complete')
     assert page.locator('.thread-cat,.red-thread').count() == 0
     assert page.locator('.family-subject-frame').evaluate_all('els=>els.every(el=>getComputedStyle(el).transform==="none")')

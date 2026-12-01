@@ -116,7 +116,26 @@ export default function Schedule() {
         const distance = Math.abs(panel.getBoundingClientRect().top - header);
         if (distance < nearest) { nearest = distance; index = candidate; }
       });
-      gesture = { x: event.touches[0].clientX, y: event.touches[0].clientY, index, entering: root.getBoundingClientRect().top > header + 8 };
+      gesture = {
+        x: event.touches[0].clientX,
+        y: event.touches[0].clientY,
+        index,
+        entering: root.getBoundingClientRect().top > header + 8,
+        maxDrag: panels[index].offsetHeight * .8,
+        scrollStart: null,
+      };
+    };
+    const touchMove = event => {
+      if (!gesture || event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      const dy = gesture.y - touch.clientY, dx = gesture.x - touch.clientX;
+      if (gesture.scrollStart === null) {
+        if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx) * 1.3) return;
+        gesture.scrollStart = window.scrollY;
+      }
+      // Follow the finger during the swipe, then travel only the remaining distance on release.
+      const drag = Math.max(-gesture.maxDrag, Math.min(gesture.maxDrag, dy));
+      window.scrollTo({ top: gesture.scrollStart + drag, behavior: 'instant' });
     };
     const touchEnd = event => {
       const start = gesture;
@@ -124,7 +143,12 @@ export default function Schedule() {
       const end = event.changedTouches[0];
       if (!start || !end || event.touches.length || document.body.style.overflow === 'hidden') return;
       const dy = start.y - end.clientY, dx = start.x - end.clientX;
-      if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx) * 1.3) return;
+      if (Math.abs(dy) < 40 || Math.abs(dy) < Math.abs(dx) * 1.3) {
+        if (start.scrollStart !== null) {
+          window.scrollTo({ top: start.scrollStart, behavior: reduced ? 'instant' : 'smooth' });
+        }
+        return;
+      }
       const next = start.entering && dy > 0 ? 0 : start.index + (dy > 0 ? 1 : -1);
       const target = next < 0 ? 'promise' : next >= panels.length ? 'wishes' : panels[next].id;
       // Let the browser finish the touch sequence before starting a scroll.
@@ -132,15 +156,25 @@ export default function Schedule() {
     };
     const cancelGesture = () => { gesture = null; };
     measure();
-    // Fullscreen cards advance on release without carrying fling momentum into
-    // the next card. Oversized content retains native vertical scrolling.
+    // Fullscreen cards settle one at a time. Oversized content scrolls natively.
     root.addEventListener('touchstart', touchStart, { passive: true });
+    root.addEventListener('touchmove', touchMove, { passive: true });
     root.addEventListener('touchend', touchEnd, { passive: true });
     root.addEventListener('touchcancel', cancelGesture, { passive: true });
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', measure);
-    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(navigationFrame); observer.disconnect(); root.removeEventListener('touchstart', touchStart); root.removeEventListener('touchend', touchEnd); root.removeEventListener('touchcancel', cancelGesture); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', measure); };
-  }, [compact, ref, count]);
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(navigationFrame);
+      observer.disconnect();
+      root.removeEventListener('touchstart', touchStart);
+      root.removeEventListener('touchmove', touchMove);
+      root.removeEventListener('touchend', touchEnd);
+      root.removeEventListener('touchcancel', cancelGesture);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+    };
+  }, [compact, ref, count, reduced]);
   return <section id="event" className="film-scene dates-film" ref={ref} style={{ height: reduced || compact ? 'auto' : `${count * 88 + 100}svh` }} aria-label="Ba cuộc hẹn ngày cưới"><div className="film-stage dates-stage" data-active={active}>
     {site.events.map((event, index) => <DatePanel key={event.id} event={event} index={index} count={count} progress={progress} reduced={reduced} active={active === index} />)}
     {compact && <nav className="mobile-date-nav date-tabs" aria-label="Chọn lịch cưới" onTouchStart={startTabTouch} onTouchEnd={endTabTouch} onTouchCancel={() => { navTouch.current = null; }}>{site.events.map((event, index) => <button key={event.id} aria-current={active === index ? 'location' : undefined} aria-controls={`event-${event.id}`} onClick={() => goTo(`event-${event.id}`)}>{event.name}</button>)}</nav>}

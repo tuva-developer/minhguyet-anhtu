@@ -10,7 +10,6 @@ import { ALBUM_DOCK_PROGRESS } from '../lib/useLetterTransfer';
 import { story } from '../data/story';
 
 const clamp = x => Math.max(0, Math.min(1, x));
-const ease = x => { const p = clamp(x); return p * p * p * (p * (p * 6 - 15) + 10); };
 const mix = (a, b, p) => a + (b - a) * p;
 const smoothStep = value => { const p = clamp(value); return p * p * (3 - 2 * p); };
 const gridStart = .42;
@@ -101,19 +100,21 @@ function ContactSheet({ photos, onPhoto }) {
   </div>;
 }
 
-function MobileTile({ photo, index, count, progress, onPhoto, reduced, mediaReady }) {
-  const arrive = useTransform(progress, p => ease((p - index * .025) / .8));
-  const x = useTransform(arrive, [0, 1], [`${count === 1 ? 0 : index % 2 ? -45 : 45}%`, '0%']);
-  const y = useTransform(arrive, [0, 1], [`${count <= 2 ? 0 : index < 2 ? 30 : -30}%`, '0%']);
-  const rotate = useTransform(arrive, [0, 1], [count === 1 ? 0 : index % 2 ? 8 : -8, 0]);
-  const scale = useTransform(arrive, [0, 1], [.9, 1]);
-  return <motion.div className="reel-frame montage-tile mobile-album-tile" data-photo-id={photo.id}
-    style={reduced ? undefined : { x, y, rotate, scale, zIndex: count - index }}>
-    <button className="reel-photo-button" onClick={() => onPhoto(photo.id, 'reel')} aria-label={`Xem ảnh: ${photo.caption || photo.alt}`}>
+function MobileTile({ photo, index, count, onPhoto, reduced, mediaReady }) {
+  const ref = useRef(null);
+  const right = index % 2 === 1;
+  const entry = useEnterProgress(ref, { duration: .85, delay: right ? .06 : 0 });
+  const x = useTransform(entry, [0, 1], [count === 1 ? '0%' : right ? '-32%' : '32%', '0%']);
+  const y = useTransform(entry, [0, 1], [28, 0]);
+  const rotate = useTransform(entry, [0, 1], [count === 1 ? 0 : right ? 8 : -8, 0]);
+  const scale = useTransform(entry, [0, 1], [.9, 1]);
+  const opacity = useTransform(entry, [0, .65], [.55, 1]);
+  return <div ref={ref} className="reel-frame montage-tile mobile-album-tile" data-photo-id={photo.id} style={{ zIndex: count - index }}>
+    <motion.button className="reel-photo-button" style={reduced ? undefined : { x, y, rotate, scale, opacity }} onClick={() => onPhoto(photo.id, 'reel')} aria-label={`Xem ảnh: ${photo.caption || photo.alt}`}>
       <motion.div className="reel-surface" layoutId={`reel-${photo.id}`}>{mediaReady && <Photo showStatus photo={photo} sizes="44vw" style={{ objectPosition: photo.position || '50% 25%' }} />}</motion.div>
       <span className="reel-photo-caption"><small>{String(index + 1).padStart(2, '0')}</small></span>
-    </button>
-  </motion.div>;
+    </motion.button>
+  </div>;
 }
 
 function AlbumConclusion({ progress, staticScene = false, active = true }) {
@@ -140,8 +141,6 @@ function Montage({ photos, onPhoto }) {
   const { site, albumLead } = useMedia();
   const { ref, progress: sceneProgress, compact, reduced } = useScene({ mobileMode: 'enter' });
   const mediaReady = useSceneMedia(ref);
-  const gridRef = useRef(null);
-  const gridEntry = useEnterProgress(gridRef, { duration: 1.1 });
   const flow = useStoryFlow();
   const standaloneOwnership = useMotionValue(1);
   // Use the camera's clock so both sides of the handoff update in one frame.
@@ -190,8 +189,8 @@ function Montage({ photos, onPhoto }) {
   return <section className={`reel-section ${expanded ? 'contact-open' : ''}`} id="story"><div ref={ref} className="film-scene reel-film montage-film">
     <div className="film-stage reel-stage montage-stage" data-phase={compact ? 'grid' : phase} data-ending={endingActive && !compact && !reduced ? 'true' : undefined} data-primary-photo={preview[activeIndex].id}>
       <motion.div className="reel-heading" style={{ opacity: reduced || compact ? 1 : titleOpacity }}><p>{story.album.title[0]} <em>{story.album.title[1]}</em></p><span className="reel-counter">{String(photos.length).padStart(2, '0')}<small>KHOẢNH KHẮC</small></span></motion.div>
-      <div ref={gridRef} className={`reel-space montage-space ${compact ? 'mobile-album-grid' : ''} ${preview.length === 1 ? 'single-photo' : ''}`} style={gridStyle}>{preview.map((photo, index) => compact
-        ? <MobileTile key={photo.id} photo={photo} index={index} count={preview.length} progress={gridEntry} onPhoto={onPhoto} reduced={reduced} mediaReady={mediaReady} />
+      <div className={`reel-space montage-space ${compact ? 'mobile-album-grid' : ''} ${preview.length === 1 ? 'single-photo' : ''}`} style={gridStyle}>{preview.map((photo, index) => compact
+        ? <MobileTile key={photo.id} photo={photo} index={index} count={preview.length} onPhoto={onPhoto} reduced={reduced} mediaReady={mediaReady} />
         : <Tile key={photo.id} photo={photo} index={index} count={preview.length} progress={progress} reduced={reduced} phase={phase} viewport={dimensions} onPhoto={onPhoto} photoOwnership={flow?.albumPhotoOpacity || standaloneOwnership} leadSrc={flow?.leadSrc} exitIndex={exitIndex} activeIndex={activeIndex} mediaReady={mediaReady} />)}</div>
       {!reduced && !compact && <motion.div className="album-ending-shade" aria-hidden="true" style={{ opacity: endingOpacity }} />}
       <div className="reel-controls">

@@ -35,10 +35,13 @@ with sync_playwright() as p:
         def swipe(up):
             start = height * (.59 if up else .32)
             end = height * (.32 if up else .59)
+            before = page.evaluate('scrollY')
             session.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': width * .62, 'y': start}]})
             for step in range(1, 13):
                 session.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': width * .62, 'y': start + (end-start)*step/12}]})
                 page.wait_for_timeout(16)
+            moved = page.evaluate('scrollY') - before
+            assert moved * (1 if up else -1) > 40, (width, height, up, moved)
             session.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
 
         aligned(0)
