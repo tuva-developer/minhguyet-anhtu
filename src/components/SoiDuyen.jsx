@@ -12,7 +12,8 @@ export function Cover({ openingProgress }) {
   const { site, cover } = useMedia();
   const catMention = `"${story.catName}"`;
   const [beforeCat, ...afterCat] = story.cover.body.split(catMention);
-  const { ref, progress, reduced, compact } = useScene({ mobileOffset: ['start start', 'end start'] });
+  const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
+  const scrollMotion = !compact && !reduced;
   const upperX = useTransform(progress, [0, .12, .55], ['0%', '-2%', '-110%']);
   const lowerX = useTransform(progress, [0, .12, .55], ['0%', '2%', '110%']);
   const namesOpacity = useTransform(progress, [.18, .5], [1, 0]);
@@ -38,15 +39,15 @@ export function Cover({ openingProgress }) {
     <div className="film-stage hero-stage">
       <div className="hero-aura" /><span className="hero-year" aria-hidden="true">20<br />27</span>
       <motion.div className="hero-window" style={reduced || compact ? { left: '0%', top: '0%', width: '100%', height: '100%', rotate: 0 } : { left: photoLeft, top: photoTop, width: photoWidth, height: photoHeight, rotate: photoRotate }}>{cover ? reduced ? <CinemaPhoto photo={cover} priority /> : <CoverCamera photo={cover} progress={openingProgress} scroll={progress} compact={compact} /> : <PaperMonogram />}<div className="hero-window-shade" /></motion.div>
-      <motion.div className="cinema-names" style={{ opacity: reduced ? 1 : namesOpacity }}>
+      <motion.div className="cinema-names" style={{ opacity: scrollMotion ? namesOpacity : 1 }}>
         <h1 aria-label={`${site.groomFull} và ${site.brideFull}`}>
-          <motion.span className="name-upper" style={{ x: reduced ? 0 : upperX }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryUpperX, opacity: entryOpacity }}>{site.groom}</motion.span></motion.span>
-          <motion.span className="name-lower" style={{ x: reduced ? 0 : lowerX }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryLowerX, opacity: entryOpacity }}>{site.bride}</motion.span></motion.span>
+          <motion.span className="name-upper" style={{ x: scrollMotion ? upperX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryUpperX, opacity: entryOpacity }}>{site.groom}</motion.span></motion.span>
+          <motion.span className="name-lower" style={{ x: scrollMotion ? lowerX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryLowerX, opacity: entryOpacity }}>{site.bride}</motion.span></motion.span>
         </h1>
       </motion.div>
       {!reduced && !compact && <motion.div className="hero-revelation" style={{ opacity: quoteOpacity, y: quoteY }}><span className="cinema-kicker">{story.cover.kicker}</span><p>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></p><span className="hero-promise">{beforeCat}<span className="banhbao-mention"><span>{catMention}</span><img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" aria-hidden="true" loading="lazy" decoding="async" /></span>{afterCat.join(catMention)}</span></motion.div>}
       <div className="hero-meta">
-        <motion.span className="hero-prelude" style={{ opacity: reduced ? 1 : namesOpacity }}>{story.cover.prelude}</motion.span>
+        <motion.span className="hero-prelude" style={{ opacity: scrollMotion ? namesOpacity : 1 }}>{story.cover.prelude}</motion.span>
         <button className="cinema-quick-date" onClick={() => goTo('event')}><span className="cover-date-range">26.12.2026 — 30.01.2027</span><span className="cover-date-action">{story.actions.calendar} <ArrowUpRight size={15} /></span></button>
       </div>
       <SceneHUD number={story.chapters.home} label={story.cover.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo('couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>

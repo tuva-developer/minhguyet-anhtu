@@ -76,7 +76,7 @@ export function useSceneProgress(ref, { offset, mobileOffset = ['start 0.9', 'st
     offset: offset || (compact ? mobileOffset : ['start start', 'end end']),
   });
   const soft = useSoftScroll(rawProgress);
-  const progress = useTransform(soft, value => reduced ? 1 : ready ? value : 0);
+  const progress = useTransform(soft, value => mode === 'static' ? 1 : ready ? value : 0);
   useEffect(() => {
     if (!ref.current) return;
     ref.current.dataset.sceneMode = mode;

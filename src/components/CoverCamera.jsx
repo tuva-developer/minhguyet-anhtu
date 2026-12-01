@@ -10,10 +10,10 @@ export default function CoverCamera({ photo, progress, scroll, compact = false }
   const { reduced } = usePresentation();
   const camera = useTransform(progress, value => smoothOpening(interval(value, .025, 1)));
 
-  // Ease back to the original crop before the scroll choreography takes over.
+  // On desktop, ease back to the original crop as the cover starts to scroll.
   const gate = useTransform(scroll, value => {
     if (reduced) return 0;
-    return 1 - smooth(value / (compact ? 1 : .28));
+    return compact ? 1 : 1 - smooth(value / .28);
   });
   const strength = useTransform([camera, gate], ([amount, visible]) => amount * visible);
   const scale = useTransform(strength, amount => 1 + amount * (compact ? .18 : .22));

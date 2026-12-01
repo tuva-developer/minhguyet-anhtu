@@ -211,10 +211,12 @@ with sync_playwright() as p:
             assert page.evaluate('JSON.parse(localStorage.getItem("wedding-messages"))[0].name') == 'Mobile guest'
         page.close()
 
-    # Direct jumps and native touch input stay on the actual scroll clock.
+    # Swiping past the mobile cover moves the page without animating its artwork.
     page = mobile()
     open_site(page, args.url + '/#home', wait_until='networkidle')
     site = page.evaluate('async()=>JSON.parse(JSON.stringify((await import("/src/data/site.js")).wedding))')
+    cover_art = ['.cover-camera', '.name-upper', '.name-lower', '.cinema-names']
+    before = [motion_state(page, selector) for selector in cover_art]
     client = page.context.new_cdp_session(page)
     client.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': 340, 'y': 650}]})
     for y in [610, 570, 530, 490, 450]:
@@ -222,7 +224,8 @@ with sync_playwright() as p:
     client.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
     page.wait_for_timeout(700)
     assert page.evaluate('scrollY') > 100
-    assert page.locator('.cinema-names').evaluate('el=>+getComputedStyle(el).opacity') < 1
+    assert [motion_state(page, selector) for selector in cover_art] == before
+    assert page.locator('.cinema-names').evaluate('el=>+getComputedStyle(el).opacity') == 1
     jump(page, '#home', 700)
     assert page.locator('.cinema-names').evaluate('el=>+getComputedStyle(el).opacity') == 1
     jump(page, '#closing', 120)
