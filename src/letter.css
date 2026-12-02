@@ -15,7 +15,7 @@
 .letter-title-line > span { display: block; }
 .reading-spread .reading-content h2 > .letter-title-line:last-child { color: var(--wine); font-style: italic; padding-left: 32px; }
 .reading-spread .reading-rule { width: 56px; margin: 28px 0; }
-.reading-spread .reading-content > p { position: relative; max-width: 56ch; padding-left: 22px; margin: 0; border-left: 1px solid #68132026; font-size: clamp(14px, 1.05vw, 16px); line-height: 1.85; text-wrap: pretty; }
+.reading-spread .reading-content > p { position: relative; max-width: 56ch; padding-left: 22px; margin: 0; border-left: 1px solid #68132026; font-size: clamp(14px, 1.05vw, 16px); line-height: 1.85; white-space: pre-line; text-wrap: pretty; }
 .reading-spread .reading-content > p::before { content: ''; position: absolute; left: -3px; top: 11px; width: 5px; height: 5px; border-radius: 50%; background: var(--wine); }
 .reading-spread .reading-content > p + p { margin-top: 18px; }
 .reading-spread .reading-image-slot { position: relative; inset: auto; grid-row: auto; justify-self: end; width: 100%; max-width: 500px; height: clamp(460px, 64svh, 640px); padding: 0; margin: 0; --letter-border: 1px; }

@@ -1,5 +1,5 @@
 import { motion, useTransform } from 'framer-motion';
-import { ArrowDown, Code2, PenTool } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { CutoutPhoto, useMedia } from './Media';
 import { SceneHUD, useEnterProgress, usePresentation, useSceneMedia } from './Scene';
 import { goTo } from '../lib/motion';
@@ -11,7 +11,6 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
   const { site, bride: bridePhoto, groom } = useMedia();
   const profile = site.profiles?.[bride ? 'bride' : 'groom'];
   const occupation = profile?.occupation || (bride ? 'Designer' : 'Developer');
-  const CareerIcon = bride ? PenTool : Code2;
   const portrait = bride ? bridePhoto : groom;
   const cutout = portrait?.cutout;
   const fullName = bride ? site.brideFull : site.groomFull;
@@ -22,7 +21,6 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
   const nameX = useTransform(progress, [.06 + delay, .7 + delay], [direction * (compact ? 16 : 64), 0]);
   const nameY = useTransform(progress, [.06 + delay, .7 + delay], [compact ? 14 : 24, 0]);
   const nameOpacity = useTransform(progress, [.06 + delay, .42 + delay], [0, 1]);
-  const brush = useTransform(progress, [.28 + delay, .82 + delay], [0, 1]);
   const careerY = useTransform(progress, [.3 + delay, .9 + delay], [10, 0]);
   const careerOpacity = useTransform(progress, [.48 + delay, .86 + delay], [0, 1]);
   const subjectX = useTransform(progress, [0, 1], [`${direction * (compact ? 16 : 22)}%`, '0%']);
@@ -38,7 +36,7 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
     <div className="family-name">
       <motion.span className="family-role" style={{ y: reduced ? 0 : roleY, opacity: reduced ? 1 : roleOpacity }}>{bride ? 'CÔ DÂU' : 'CHÚ RỂ'}</motion.span>
       <motion.h3 style={{ x: reduced ? 0 : nameX, y: reduced ? 0 : nameY, opacity: reduced ? 1 : nameOpacity }}>{fullName}</motion.h3>
-      <motion.div className="family-career" style={{ '--brush-scale': reduced ? 1 : brush, y: reduced ? 0 : careerY }}><motion.span className="family-career-label" style={{ opacity: reduced ? 1 : careerOpacity }}><CareerIcon size={18} strokeWidth={1.5} aria-hidden="true" /><span>{occupation}</span></motion.span></motion.div>
+      <motion.span className="family-career" style={reduced ? undefined : { y: careerY, opacity: careerOpacity }}>{occupation}</motion.span>
     </div>
     <div className={`family-portrait ${cutout ? 'has-cutout' : 'has-original'} ${cutout?.maskSrc ? 'has-masked-original' : ''} ${cutout?.outlined ? 'has-source-outline' : ''}`}>
       <motion.div className="family-portrait-halo" style={reduced ? undefined : { y: backdropY, scale: backdropScale, rotate: backdropRotate }} aria-hidden="true" />

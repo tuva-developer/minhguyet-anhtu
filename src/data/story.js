@@ -1,4 +1,4 @@
-// The couple narrates. Bánh Bao is mentioned only in the cover's invitation to follow along.
+// The couple narrates, including how Bánh Bao brought them back together.
 // Keep wedding facts, photos and stored guest responses in their existing data sources.
 const catName = 'Bánh Bao';
 const profilesTitle = 'Chân dung của tình yêu';
@@ -29,8 +29,9 @@ export const story = {
     kicker: 'LỜI NGỎ CỦA CHÚNG MÌNH',
     title: ['Cho một chương', 'truyện mới'],
     paragraphs: [
-      'Chúng mình quen nhau từ năm 2019, rồi dần trở thành một phần cuộc sống của nhau.',
-      'Chặng đường ấy cũng có nhiều sóng gió, có lúc chia tay rồi lại tìm về bên nhau. Sau tất cả, hai đứa vẫn chọn cùng nhau đi tiếp, và giờ là chung một nhà.',
+      'Chúng mình gặp nhau từ năm I - Đại học Khoa học Tự Nhiên HCM. Mãi đến 2 năm sau mới lại có sự liên kết. Chúng mình trở thành một cặp vào năm 2019.',
+      'Một chặng đường có thật nhiều sóng gió, chia tay đôi ba lần rồi lại tìm về bên nhau. Bánh Bao là sợi dây để hai đứa có cơ hội gặp lại, cùng nhau sửa lỗi và trưởng thành.',
+      'Sau 7 năm, chúng mình đã chọn cùng nhau mở ra một trang mới của cuộc đời của cả hai.\nHôm nay, chúng mình là người một nhà.',
       'Chiếc thiệp nhỏ này là lời báo tin vui, cũng là lời mời bạn đến chung vui cùng hai đứa. Cảm ơn bạn đã ghé chơi nhé!',
     ],
   },

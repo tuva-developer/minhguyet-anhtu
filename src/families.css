@@ -22,23 +22,18 @@
 .family-name { position: relative; z-index: 4; padding-top: 0; text-align: center; }
 .family-role { display: block; font: 400 var(--type-label)/1.5 var(--sans); color: #6c574e; letter-spacing: .08em; }
 .family-career {
-  --brush-color: var(--wine);
-  --brush-tilt: -1.5deg;
-  --brush-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 64' preserveAspectRatio='none'%3E%3Cpath fill='white' fill-rule='evenodd' d='M8 18L26 13 18 11Q68 5 112 9T204 10L231 14 221 18 237 22 228 29 234 33 224 39 230 43 207 46 216 50Q167 57 124 53T30 54L11 50 22 46 4 42 13 35 6 31 15 25ZM28 18L69 15 66 16 30 20ZM177 16L219 19 216 20 179 18ZM19 42L54 44 50 45 21 44ZM157 49L206 46 202 48 160 51Z'/%3E%3Cpath fill='white' opacity='.55' d='M3 24L29 19 27 21 4 27ZM213 39L239 35 235 38 215 41ZM32 56L82 55 78 57 35 58Z'/%3E%3C/svg%3E");
-  position: relative; isolation: isolate; display: flex; justify-content: center; align-items: center; gap: 9px;
-  width: fit-content; margin: 12px auto 0; padding: 7px 20px; border: 0; background: transparent;
-  font: 400 14px/1.4 var(--sans); color: #fffaf4;
+  display: block;
+  width: fit-content;
+  min-width: 108px;
+  max-width: 100%;
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  border: 1px solid currentColor;
+  border-radius: 7px;
+  background: #fff;
+  color: #af191f;
+  font: 300 14px/1.35 var(--sans);
 }
-.family-career::before {
-  content: ''; position: absolute; z-index: -1; inset: -3px -12px; pointer-events: none;
-  background: repeating-linear-gradient(177deg, transparent 0 8px, #f4eee526 8px 8.6px, transparent 8.6px 13px), var(--brush-color);
-  mask-image: var(--brush-mask); mask-size: 100% 100%; mask-repeat: no-repeat;
-  transform: rotate(var(--brush-tilt)) scaleX(var(--brush-scale, 1)); transform-origin: left center;
-}
-.family-bride .family-career { --brush-color: #852936; --brush-tilt: 1.5deg; }
-.family-bride .family-career::before { transform-origin: right center; }
-.family-career-label { display: inline-flex; align-items: center; gap: 9px; }
-.family-career svg { flex-shrink: 0; }
 .family-name h3 { margin: 10px 0 0; font: 500 clamp(24px, 2.8vw, 40px)/1.2 var(--serif); letter-spacing: -.025em; white-space: nowrap; }
 .family-portrait { position: relative; grid-row: 2; min-height: 0; isolation: isolate; margin: 0; }
 .family-portrait-halo { position: absolute; z-index: -2; inset: 13% 14% 2%; border-radius: 48% 48% 2px 2px; background: linear-gradient(145deg, #d9b9b2, #ead8cf 68%, #f1e7db); box-shadow: inset 1px 1px 0 #fff8; }
@@ -69,10 +64,7 @@
   .family-name { position: relative; padding-top: 0; }
   .family-role { font-size: 10px; line-height: 1.5; letter-spacing: .03em; }
   .family-name h3 { display: flex; align-items: center; justify-content: center; min-height: 2.4em; font-size: clamp(16px, 4.6vw, 23px); line-height: 1.2; margin-top: 6px; white-space: normal; text-wrap: balance; }
-  .family-career { margin-top: 8px; padding: 4px 12px; gap: 5px; font-size: 11px; }
-  .family-career::before { inset: -2px -7px; }
-  .family-career svg { width: 13px; height: 13px; }
-  .family-career-label { gap: 5px; }
+  .family-career { min-width: 88px; margin-top: 8px; padding: 4px 10px; font-size: 12px; }
   .family-portrait { height: var(--family-portrait-height); margin: 0; }
   .family-portrait-halo { inset: 12% 1% 3%; }
   .family-subject { filter: drop-shadow(6px 8px 8px #44322424); }
