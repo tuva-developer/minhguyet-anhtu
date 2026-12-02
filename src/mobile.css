@@ -16,12 +16,74 @@
 
   .hero-stage { height: 100svh; min-height: 620px; }
   .hero-stage .hero-window { inset: 0; width: 100%; height: 100%; visibility: visible; }
+  .hero-window .cover-camera:has(.portrait-photo) { transform-origin: 50% 82%; }
+  .hero-window .portrait-photo > .cinema-subject { object-position: center bottom !important; }
+  .hero-stage .cinema-names h1 {
+    position: absolute;
+    inset: 32% 5% auto;
+    display: grid;
+    justify-items: center;
+    gap: clamp(8px, 2vw, 14px);
+    text-align: center;
+    text-shadow: 0 2px 18px #22080c, 0 1px 3px #22080cb3;
+  }
+  .hero-stage .cinema-names :is(.name-upper, .name-lower) {
+    position: static;
+    font-size: clamp(34px, 11.5vw, 74px);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .hero-stage .name-connector {
+    font: 400 clamp(31px, 9.2vw, 54px)/1 'Great Vibes', 'Segoe Script', 'Apple Chancery', cursive;
+    letter-spacing: 0;
+  }
   .hero-stage .hero-meta { position: absolute; z-index: 9; top: 88px; left: 6%; right: 6%; display: flex; flex-direction: column; gap: 10px; }
   .hero-meta > .hero-prelude { position: static; inset: auto; width: 100%; max-width: none; font-size: 10px; line-height: 1.7; letter-spacing: .07em; text-wrap: balance; }
   .hero-meta .cinema-quick-date { position: static; inset: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; width: 100%; gap: 8px 12px; min-height: 44px; padding: 10px 0; font-size: 15px; line-height: 1.3; }
   .hero-meta .cover-date-action { font-size: 10px; line-height: 1.5; letter-spacing: .03em; gap: 5px; }
   .hero-meta .cover-date-action svg { width: 12px; height: 12px; }
-  .hero-revelation { display: none; }
+  .hero-revelation-stage {
+    display: grid;
+    gap: 28px;
+    min-height: 0;
+    padding: 36px 7% 24px;
+    color: var(--cinema-light);
+    scroll-margin-top: 66px;
+  }
+  .hero-revelation-stage .hero-revelation {
+    display: block;
+    position: static;
+    width: 100%;
+    text-align: center;
+    translate: none;
+  }
+  .hero-revelation-stage .hero-revelation > p {
+    margin: 14px 0 20px;
+    font-size: clamp(36px, 10.8vw, 54px);
+    line-height: 1.08;
+  }
+  .hero-revelation-stage .hero-revelation .hero-promise {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    max-width: 310px;
+    margin-inline: auto;
+    text-align: left;
+    text-wrap: pretty;
+  }
+  .hero-revelation-stage .banhbao-mention { display: inline; }
+  .hero-revelation-stage .hero-promise > img { width: clamp(40px, 12vw, 52px); height: auto; rotate: -6deg; }
+  .hero-revelation-stage .hero-revelation-photo {
+    justify-self: center;
+    width: min(100%, 480px);
+    overflow: hidden;
+    border-radius: clamp(16px, 5vw, 28px);
+    rotate: 3deg;
+  }
+  .hero-revelation-photo > img { width: 100%; height: auto; }
+  .hero-revelation-photo > .paper-monogram { aspect-ratio: 3 / 2; }
+  .hero-revelation-stage .scene-hud { position: relative; inset: auto; }
 
   .reading-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; gap: 28px; padding: 88px 7% 100px; }
   .reading-stage .reading-content { position: relative; grid-row: 2; left: auto; top: auto; width: 100%; max-width: none; opacity: 1; }

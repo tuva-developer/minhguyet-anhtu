@@ -9,11 +9,17 @@ import CoverCamera from './CoverCamera';
 import { story } from '../data/story';
 
 export function Cover({ openingProgress }) {
-  const { site, cover } = useMedia();
+  const { site, cover, mobileCover } = useMedia();
   const catMention = `"${story.catName}"`;
   const [beforeCat, ...afterCat] = story.cover.body.split(catMention);
   const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
+  const coverPhoto = compact ? mobileCover : cover;
   const scrollMotion = !compact && !reduced;
+  const revelationPhotoRef = useRef(null);
+  const revelationPhotoEntry = useEnterProgress(revelationPhotoRef, { enabled: compact });
+  const revelationPhotoY = useTransform(revelationPhotoEntry, [0, 1], [24, 0]);
+  const revelationPhotoScale = useTransform(revelationPhotoEntry, [0, 1], [1.08, 1]);
+  const revelationPhotoRotate = useTransform(revelationPhotoEntry, [0, 1], [-6, 0]);
   const upperX = useTransform(progress, [0, .12, .55], ['0%', '-2%', '-110%']);
   const lowerX = useTransform(progress, [0, .12, .55], ['0%', '2%', '110%']);
   const namesOpacity = useTransform(progress, [.18, .5], [1, 0]);
@@ -35,23 +41,40 @@ export function Cover({ openingProgress }) {
   const photoWidth = useTransform(retreat, [0, 1], ['100%', '44%']);
   const photoHeight = useTransform(retreat, t => `calc(${(1 - t) * 100}% + min(${t * 62}svh, ${t * 29.3333}vw))`);
   const photoRotate = useTransform(retreat, [0, 1], [0, 4]);
+  const catSticker = <img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" aria-hidden="true" loading="lazy" decoding="async" />;
+  const revelation = <>
+    <span className="cinema-kicker">{story.cover.kicker}</span>
+    <p>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></p>
+    <span className="hero-promise">
+      <span>{beforeCat}<span className="banhbao-mention"><span>{catMention}</span>{!compact && catSticker}</span>{afterCat.join(catMention)}</span>
+      {compact && catSticker}
+    </span>
+  </>;
   return <section id="home" className="film-scene hero-film" ref={ref} aria-label={story.cover.prelude}>
     <div className="film-stage hero-stage">
       <div className="hero-aura" /><span className="hero-year" aria-hidden="true">20<br />27</span>
-      <motion.div className="hero-window" style={reduced || compact ? { left: '0%', top: '0%', width: '100%', height: '100%', rotate: 0 } : { left: photoLeft, top: photoTop, width: photoWidth, height: photoHeight, rotate: photoRotate }}>{cover ? reduced ? <CinemaPhoto photo={cover} priority /> : <CoverCamera photo={cover} progress={openingProgress} scroll={progress} compact={compact} /> : <PaperMonogram />}<div className="hero-window-shade" /></motion.div>
+      <motion.div className="hero-window" style={reduced || compact ? { left: '0%', top: '0%', width: '100%', height: '100%', rotate: 0 } : { left: photoLeft, top: photoTop, width: photoWidth, height: photoHeight, rotate: photoRotate }}>{coverPhoto ? reduced ? <CinemaPhoto photo={coverPhoto} priority /> : <CoverCamera photo={coverPhoto} progress={openingProgress} scroll={progress} compact={compact} /> : <PaperMonogram />}<div className="hero-window-shade" /></motion.div>
       <motion.div className="cinema-names" style={{ opacity: scrollMotion ? namesOpacity : 1 }}>
         <h1 aria-label={`${site.groomFull} và ${site.brideFull}`}>
           <motion.span className="name-upper" style={{ x: scrollMotion ? upperX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryUpperX, opacity: entryOpacity }}>{site.groom}</motion.span></motion.span>
+          {compact && <motion.span className="name-connector" aria-hidden="true" style={reduced ? undefined : { opacity: entryOpacity }}>and</motion.span>}
           <motion.span className="name-lower" style={{ x: scrollMotion ? lowerX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryLowerX, opacity: entryOpacity }}>{site.bride}</motion.span></motion.span>
         </h1>
       </motion.div>
-      {!reduced && !compact && <motion.div className="hero-revelation" style={{ opacity: quoteOpacity, y: quoteY }}><span className="cinema-kicker">{story.cover.kicker}</span><p>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></p><span className="hero-promise">{beforeCat}<span className="banhbao-mention"><span>{catMention}</span><img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" aria-hidden="true" loading="lazy" decoding="async" /></span>{afterCat.join(catMention)}</span></motion.div>}
+      {scrollMotion && <motion.div className="hero-revelation" style={{ opacity: quoteOpacity, y: quoteY }}>{revelation}</motion.div>}
       <div className="hero-meta">
         <motion.span className="hero-prelude" style={{ opacity: scrollMotion ? namesOpacity : 1 }}>{story.cover.prelude}</motion.span>
         <button className="cinema-quick-date" onClick={() => goTo('event')}><span className="cover-date-range">26.12.2026 — 30.01.2027</span><span className="cover-date-action">{story.actions.calendar} <ArrowUpRight size={15} /></span></button>
       </div>
-      <SceneHUD number={story.chapters.home} label={story.cover.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo('couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>
+      <SceneHUD number={story.chapters.home} label={story.cover.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo(compact ? 'cover-revelation' : 'couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>
     </div>
+    {compact && <div id="cover-revelation" className="film-stage hero-revelation-stage">
+      <div className="hero-revelation">{revelation}</div>
+      <motion.div ref={revelationPhotoRef} className="hero-revelation-photo" style={reduced ? undefined : { y: revelationPhotoY, scale: revelationPhotoScale, rotate: revelationPhotoRotate }}>
+        {cover ? <Photo photo={cover} /> : <PaperMonogram />}
+      </motion.div>
+      <SceneHUD number={story.chapters.home} label={story.cover.chapter}><button className="hud-scroll" onClick={() => goTo('couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>
+    </div>}
   </section>;
 }
 

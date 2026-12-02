@@ -28,6 +28,7 @@ export function MediaProvider({ site, children }) {
       return photo.cutout && (failed.has(photo.cutout.src) || failed.has(photo.cutout.maskSrc)) ? { ...photo, cutout: null } : photo;
     };
     const cover = available(site.heroPhoto) || photos[0] || null;
+    const mobileCover = available(site.mobileHeroPhoto) || cover;
     const couple = available(site.couplePhoto) || photos.find(photo => photo.src !== cover?.src) || null;
     const bride = available(site.bridePortrait), groom = available(site.groomPortrait);
     const albumLead = photos.find(photo => photo.id === site.albumLeadPhotoId)
@@ -46,7 +47,7 @@ export function MediaProvider({ site, children }) {
     }));
     return {
       site, photos, fail,
-      cover, couple, bride, groom, albumLead, eventPhotos,
+      cover, mobileCover, couple, bride, groom, albumLead, eventPhotos,
     };
   }, [site, failed, fail]);
   return <MediaContext.Provider value={value}>{children}</MediaContext.Provider>;
@@ -59,10 +60,10 @@ function PhotoUpdating({ photo }) {
 }
 
 export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, ...props }) {
-  const { fail, cover } = useMedia();
+  const { fail, cover, mobileCover } = useMedia();
   const { ready } = usePresentation();
   if (!photo) return null;
-  const enabled = ready || photo.src === cover?.src;
+  const enabled = ready || photo.src === cover?.src || photo.src === mobileCover?.src;
   const updating = showStatus && photo.retouchStatus === 'pending';
   return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? photo.src : undefined} alt={alt && updating ? `${alt} — Ảnh đang cập nhật` : alt} data-retouch-status={photo.retouchStatus}
     srcSet={enabled ? photo.srcSet || undefined : undefined} sizes={photo.srcSet ? sizes : undefined}

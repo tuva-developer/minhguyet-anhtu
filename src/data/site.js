@@ -29,6 +29,7 @@ export const wedding = {
   // Independent assignments: these still work when the album is empty/reordered.
   // Set a role to null when no suitable image is available yet.
   heroPhoto: photo('BAO_5019', 'Anh Tú và Minh Nguyệt giữa khu vườn và những bậc thềm', 'Bình yên là có nhau'),
+  mobileHeroPhoto: photo('BAO_5271', 'Anh Tú và Minh Nguyệt nắm tay bước qua vòm đá', 'Cùng bước về nhà'),
   couplePhoto: photo('BAO_5922', 'Anh Tú và Minh Nguyệt cùng tấm khăn voan cưới', 'Cùng một nhịp'),
   albumLeadPhotoId: 'BAO_5271',
   // Album exit selects an existing photo by ID; it need not be in a fixed slot.

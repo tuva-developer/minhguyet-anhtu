@@ -65,12 +65,31 @@ with sync_playwright() as p:
         page.locator('.opening-intro').wait_for(state='detached')
         page.wait_for_timeout(500)
         site = page.evaluate('async()=>JSON.parse(JSON.stringify((await import("/src/data/site.js")).wedding))')
+        expect(page.locator('.hero-window .cinema-subject')).to_have_attribute('src', site['mobileHeroPhoto']['src'])
+        expect(page.locator('.hero-stage .name-connector')).to_have_text('and')
+        expect(page.locator('.hero-stage .name-upper')).to_have_css('text-transform', 'uppercase')
+        expect(page.locator('.hero-stage .name-lower')).to_have_css('text-transform', 'uppercase')
         assert page.locator('.travel-photo').count() == 0
         assert page.locator('.scene-progress').count() == 0
         page.wait_for_function('!document.querySelector("audio").paused')
-        assert page.locator('.hero-revelation').count() == 0
         healthy(page)
         page.screenshot(path=str(out / f'{width}-home.png'))
+
+        revelation = page.locator('#cover-revelation')
+        page.locator('.hero-stage .hud-scroll').tap()
+        page.wait_for_function('''() => {
+          const frame = document.getElementById('cover-revelation');
+          return Math.abs(frame.getBoundingClientRect().top - parseFloat(getComputedStyle(frame).scrollMarginTop)) < 2;
+        }''')
+        expect(revelation.locator('.hero-revelation > p')).to_have_text('Từ hai đứa,thành một nhà.')
+        page.wait_for_function('''() => [...document.querySelectorAll('#cover-revelation img')]
+          .every(img => img.complete && img.naturalWidth > 0)''')
+        expect(revelation.locator('.hero-revelation-photo img')).to_have_attribute('src', site['heroPhoto']['src'])
+        expect(revelation.locator('.hero-revelation-photo')).to_have_attribute('data-enter-state', 'complete')
+        healthy(page)
+        page.screenshot(path=str(out / f'{width}-cover-revelation.png'))
+        revelation.locator('.hud-scroll').tap()
+        page.wait_for_function('Math.abs(document.getElementById("couple").getBoundingClientRect().top)<2')
 
         # Entrances finish while paused and remain complete when revisiting.
         for selector, name in [('#opening', 'letter'), ('.reel-film', 'album'), ('#couple', 'profiles'), ('.wave-film', 'wave')]:
@@ -318,6 +337,8 @@ with sync_playwright() as p:
     page = mobile(reduced_motion='reduce')
     open_site(page, args.url, wait_until='networkidle')
     assert page.locator('.opening-intro').count() == 0
+    expect(page.locator('#cover-revelation .hero-revelation')).to_be_visible()
+    assert page.locator('.hero-revelation-photo').evaluate('el=>getComputedStyle(el).transform==="none"')
     for selector in ['#home', '#opening', '.reel-film', '#couple', '.wave-film', '.date-panel', '#closing']:
         assert page.locator(selector).evaluate_all('(els)=>els.every(el=>el.dataset.sceneMode==="static")'), selector
     assert page.locator('.family-subject-frame').evaluate_all('(els)=>els.every(el=>getComputedStyle(el).transform==="none")')
