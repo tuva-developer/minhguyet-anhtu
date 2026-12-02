@@ -1,15 +1,15 @@
 {
   "bride": {
-    "src": "/images/portraits/bride-profile.webp?v=786175786d",
-    "width": 1086,
-    "height": 1448,
+    "src": "/images/portraits/bride-profile.webp?v=f1c1cee1c4",
+    "width": 987,
+    "height": 1308,
     "outlined": true,
     "sourceFile": "Ảnh ChatGPT 20_11_59 1 thg 12, 2026-2.png"
   },
   "groom": {
-    "src": "/images/portraits/groom-profile.webp?v=0c76c79527",
-    "width": 1086,
-    "height": 1448,
+    "src": "/images/portraits/groom-profile.webp?v=c13433a4c9",
+    "width": 1084,
+    "height": 1322,
     "outlined": true,
     "sourceFile": "Ảnh ChatGPT 20_11_57 1 thg 12, 2026-1.png"
   }
