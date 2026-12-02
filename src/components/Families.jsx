@@ -57,7 +57,7 @@ export default function Families() {
   const entry = useEnterProgress(ref, { duration: 1.05 });
   const mediaReady = useSceneMedia(ref);
   const outlineId = useId();
-  return <section id="couple" className="film-scene profiles-film family-film" data-scene-mode={reduced ? 'static' : 'enter'} aria-label="Hai chúng mình — Developer và Designer" style={{ '--family-cutout-outline': `url("#${outlineId}")` }}>
+  return <section id="couple" className="film-scene profiles-film family-film" data-scene-mode={reduced ? 'static' : 'enter'} aria-label={story.profiles.chapter} style={{ '--family-cutout-outline': `url("#${outlineId}")` }}>
     <svg className="family-filter-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
       <filter id={outlineId} x="-15%" y="-15%" width="130%" height="130%" colorInterpolationFilters="sRGB">
         <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="expanded" />
@@ -72,7 +72,7 @@ export default function Families() {
         <Portrait bride progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} />
         <span className="family-heart" aria-hidden="true"><LoveMark decorative /></span>
       </div>
-      <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>LỜI NGỎ CỦA CHÚNG MÌNH <ArrowDown size={14} /></button></SceneHUD>
+      <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>LỜI NGỎ <ArrowDown size={14} /></button></SceneHUD>
     </div>
   </section>;
 }

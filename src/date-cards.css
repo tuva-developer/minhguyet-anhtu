@@ -10,9 +10,10 @@
 .invitation-calendar time { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; font: 400 clamp(42px, 4.8vw, 70px)/1 var(--serif); letter-spacing: -.035em; }
 .invitation-calendar time > i { color: var(--invitation-muted); font-size: .5em; font-style: normal; }
 .invitation-calendar .invitation-date-year { margin-left: 7px; font: 400 14px/1.4 var(--sans); letter-spacing: .04em; }
-.invitation-weekday { flex-shrink: 0; color: var(--invitation-muted); font: 400 10px/1.5 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
+.invitation-weekday { flex-shrink: 0; color: var(--invitation-muted); font: 400 12px/1.5 var(--sans); letter-spacing: .09em; text-transform: uppercase; }
 .invitation-location { margin-bottom: 24px; }
 .invitation-detail-label, .invitation-times dt { display: block; color: var(--invitation-muted); font: 400 10px/1.5 var(--sans); letter-spacing: .1em; text-transform: uppercase; }
+.invitation-detail-label { font-size: 12px; }
 .invitation-location > p { margin-top: 5px; font: 400 26px/1.3 var(--serif); }
 .invitation-hall, .invitation-address { display: block; margin-top: 5px; font: 300 12px/1.6 var(--sans); }
 .invitation-hall { font-weight: 500; }
@@ -48,7 +49,8 @@
   .invitation-calendar time { font-size: 30px; }
   .invitation-location { margin-bottom: 12px; }
   .invitation-location > p { font-size: 18px; }
-  .invitation-detail-label, .invitation-times dt, .invitation-weekday { font-size: 9px; }
+  .invitation-times dt { font-size: 9px; }
+  .invitation-detail-label, .invitation-weekday { font-size: 11px; }
   .invitation-times dd { margin-top: 4px; font-size: 28px; }
 }
 @media (max-width: 700px) {
@@ -60,9 +62,10 @@
   .invitation-calendar { padding-block: 10px; margin-bottom: 12px; gap: 12px; }
   .invitation-calendar time { gap: 6px; font-size: 36px; }
   .invitation-calendar .invitation-date-year { margin-left: 4px; font-size: 11px; }
-  .invitation-weekday { font-size: 9px; letter-spacing: .04em; }
+  .invitation-weekday { letter-spacing: .04em; }
   .invitation-location { margin-bottom: 14px; }
-  .invitation-detail-label, .invitation-times dt { font-size: 9px; line-height: 1.5; }
+  .invitation-times dt { font-size: 9px; }
+  .invitation-detail-label, .invitation-weekday { font-size: 11px; }
   .invitation-location > p { font-size: 20px; margin-top: 3px; line-height: 1.25; }
   .invitation-hall, .invitation-address { font-size: 11px; line-height: 1.45; margin-top: 3px; }
   .invitation-times { gap: 16px; }

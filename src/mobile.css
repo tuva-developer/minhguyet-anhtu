@@ -42,6 +42,7 @@
   .hero-meta .cinema-quick-date { position: static; inset: auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; width: 100%; gap: 8px 12px; min-height: 44px; padding: 10px 0; font-size: 15px; line-height: 1.3; }
   .hero-meta .cover-date-action { font-size: 10px; line-height: 1.5; letter-spacing: .03em; gap: 5px; }
   .hero-meta .cover-date-action svg { width: 12px; height: 12px; }
+  .hero-film .scene-hud .hud-scroll svg { flex-shrink: 0; }
   .hero-revelation-stage {
     display: grid;
     gap: 28px;

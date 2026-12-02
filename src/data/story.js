@@ -1,13 +1,14 @@
 // The couple narrates. Bánh Bao is mentioned only in the cover's invitation to follow along.
 // Keep wedding facts, photos and stored guest responses in their existing data sources.
 const catName = 'Bánh Bao';
+const profilesTitle = 'Chân dung của tình yêu';
 
 export const story = {
   catName,
   brand: 'CHUYỆN CHÚNG MÌNH',
   chapters: { home: '01', couple: '02', opening: '03', story: '04', event: '05', wishes: '06' },
   navigation: [
-    { id: 'couple', label: 'Hai chúng mình' },
+    { id: 'couple', label: profilesTitle },
     { id: 'opening', label: 'Lời ngỏ' },
     { id: 'story', label: 'Album' },
     { id: 'event', label: 'Lịch cưới' },
@@ -16,12 +17,12 @@ export const story = {
   opening: { title: ['Một sợi duyên,', 'một đời chung đôi.'], action: 'Mở thiệp' },
   actions: { calendar: 'XEM LỊCH CƯỚI', backTop: 'Về đầu trang' },
   cover: {
-    chapter: 'CHUYỆN CHÚNG MÌNH',
+    chapter: 'HÀNH TRÌNH YÊU THƯƠNG',
     prelude: 'CÓ MỘT SỢI DUYÊN, NỐI HAI CUỘC ĐỜI.',
     kicker: 'TỪ NHỮNG ĐIỀU NHỎ',
     title: ['Từ hai đứa,', 'thành một nhà.'],
     body: `Cùng "${catName}", đi tiếp câu chuyện của chúng mình nhé.`,
-    next: 'CÙNG CHÚNG MÌNH',
+    next: 'KHÁM PHÁ CÂU CHUYỆN CỦA CHÚNG MÌNH',
   },
   letter: {
     chapter: 'MỘT CHƯƠNG MỚI',
@@ -42,7 +43,7 @@ export const story = {
     contact: 'ALBUM CỦA CHÚNG MÌNH',
   },
   profiles: {
-    chapter: 'HAI ĐỨA CHÚNG MÌNH',
+    chapter: profilesTitle.toLocaleUpperCase('vi'),
   },
   schedule: {
     chapter: 'MỜI BẠN CHUNG VUI',
