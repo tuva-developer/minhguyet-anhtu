@@ -10,8 +10,6 @@ import { story } from '../data/story';
 
 export function Cover({ openingProgress }) {
   const { site, cover, mobileCover } = useMedia();
-  const catMention = `"${story.catName}"`;
-  const [beforeCat, ...afterCat] = story.cover.body.split(catMention);
   const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
   const coverPhoto = compact ? mobileCover : cover;
   const scrollMotion = !compact && !reduced;
@@ -41,13 +39,12 @@ export function Cover({ openingProgress }) {
   const photoWidth = useTransform(retreat, [0, 1], ['100%', '44%']);
   const photoHeight = useTransform(retreat, t => `calc(${(1 - t) * 100}% + min(${t * 62}svh, ${t * 29.3333}vw))`);
   const photoRotate = useTransform(retreat, [0, 1], [0, 4]);
-  const catSticker = <img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" aria-hidden="true" loading="lazy" decoding="async" />;
   const revelation = <>
     <span className="cinema-kicker">{story.cover.kicker}</span>
     <p>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></p>
-    <span className="hero-promise">
-      <span>{beforeCat}<span className="banhbao-mention"><span>{catMention}</span>{!compact && catSticker}</span>{afterCat.join(catMention)}</span>
-      {compact && catSticker}
+    <span className="hero-promise">{story.cover.body}</span>
+    <span className="hero-revelation-cat" aria-hidden="true">
+      <img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" loading="lazy" decoding="async" />
     </span>
   </>;
   return <section id="home" className="film-scene hero-film" ref={ref} aria-label={story.cover.prelude}>
