@@ -49,7 +49,7 @@ with sync_playwright() as p:
         page.get_by_role('dialog').wait_for(state='detached')
         assert note.evaluate('el=>getComputedStyle(el,"::before").clipPath.startsWith("polygon(")')
         if width < 700:
-            assert note.evaluate('el=>getComputedStyle(el).touchAction') == 'pan-y'
+            assert note.evaluate('el=>getComputedStyle(el).touchAction') == 'pinch-zoom'
             assert pin.evaluate('el=>getComputedStyle(el).touchAction') == 'none'
         poses = page.locator('.pinned-note').evaluate_all('''els=>Object.fromEntries(els.map(el=>[el.dataset.messageId,
           ['--wish-left','--wish-top','--wish-width','--wish-angle'].map(key=>el.style.getPropertyValue(key))]))''')

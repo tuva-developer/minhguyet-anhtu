@@ -87,7 +87,7 @@
   --paper-edge: polygon(0 1%, 8% .3%, 19% 1%, 31% 0, 44% .7%, 59% .2%, 72% 1%, 87% .1%, 100% .6%, 99.4% 18%, 100% 35%, 99.5% 53%, 100% 70%, 99.3% 86%, 100% 98%, 94% 99%, 88% 97.6%, 81% 100%, 75% 98.3%, 69% 99.5%, 63% 97.8%, 57% 100%, 51% 98%, 44% 99.6%, 38% 97.8%, 32% 100%, 25% 98.4%, 19% 99.5%, 12% 97.9%, 6% 100%, 0 98.4%, .7% 82%, .1% 64%, .6% 46%, 0 28%);
   background: transparent; border: 0; border-radius: var(--radius-control);
   box-shadow: none; filter: drop-shadow(1px 4px 3px #533b2933); z-index: var(--wish-layer); rotate: var(--wish-angle);
-  touch-action: pan-y;
+  touch-action: pinch-zoom;
 }
 .guestbook-section .pinned-note::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; border-radius: inherit; clip-path: var(--paper-edge); background: linear-gradient(165deg, #ffffff26, transparent 65%, #6845230a), var(--note-paper); }
 .guestbook-section .pinned-note:nth-child(even) { margin: 0; background: transparent; }
@@ -112,6 +112,7 @@
 .guestbook-section .empty-notes { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; margin: 0; padding: 36px 12px; font-size: 23px; text-align: center; }
 .wish-board-feedback { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 12px; }
 .wish-board-reload { min-height: 44px; padding: 6px; font-size: 12px; background: transparent; color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.wish-drag-hint { display: none; }
 .guestbook-section .section-bottom { margin-top: 16px; padding-top: 10px; }
 /* The reader is an open paper letter; only the message scrolls when necessary. */
 .modal-backdrop.note-backdrop { padding: 24px; background: #230b16c9; backdrop-filter: blur(12px); }
@@ -151,7 +152,11 @@
   .guestbook-section .guestbook-spread { padding-top: 20px; }
   .guestbook-section .postmark { width: 54px; height: 54px; }
   .guestbook-section .letter-form-heading { padding-right: 76px; }
-  .guestbook-section .wish-board { margin-top: 22px; padding: 18px 9px 12px !important; border-width: 5px; }
-  .guestbook-section .wish-piles { height: 320px; }
-  .guestbook-section .pinned-note > .wish-read-button { padding: 23px 9px 18px; cursor: pointer; }
+  .guestbook-section .wish-board { margin: 12px -14px 0; padding: 7px 4px 5px !important; border-width: 5px; }
+  .guestbook-section .wish-piles { height: 320px; margin-top: 0; }
+  .guestbook-section .pinned-note > .wish-read-button { max-height: calc(var(--wish-canvas-height) - 24px); padding: 32px 7px 14px; }
+  .guestbook-section .pinned-note > .note-pin { top: -12px; left: 0; width: 100%; height: 44px; }
+  .guestbook-section .note-pin::before { top: 19px; left: calc(50% - 6px); width: 12px; height: 12px; }
+  .guestbook-section .note-pin::after { top: 30px; left: calc(50% + 1px); }
+  .guestbook-section .wish-drag-hint { display: block; margin: 8px 0 0; color: #49332e; font: 400 11px/1.6 var(--sans); text-align: center; }
 }

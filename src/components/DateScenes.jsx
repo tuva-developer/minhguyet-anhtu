@@ -42,18 +42,25 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
     <div ref={copyRef} className="invitation-copy">
       <InvitationReveal as="header" index={0} progress={copyProgress} reduced={staticCard} className="invitation-heading"><span>{story.schedule.invitation}</span><h2>{event.name}</h2></InvitationReveal>
       <InvitationReveal index={1} progress={copyProgress} reduced={staticCard} className="invitation-calendar">
-        <time dateTime={event.dateTime} aria-label={event.date}><span>{day}</span><i aria-hidden="true">.</i><span>{month}</span><span className="invitation-date-year">{year}</span></time>
+        <time dateTime={event.dateTime} aria-label={event.date}><span>{day}</span><i aria-hidden="true">.</i><span>{month}</span><i aria-hidden="true">.</i><span>{year}</span></time>
         <span className="invitation-weekday">{event.weekday}</span>
       </InvitationReveal>
-      <InvitationReveal index={2} progress={copyProgress} reduced={staticCard} className="invitation-location">
-        <span className="invitation-detail-label">{event.locationLabel || 'Địa điểm'}</span>
-        <p>{event.title}</p>
-        {event.hall && <span className="invitation-hall">{event.hall}</span>}
-        {event.address && <span className="invitation-address">{event.address}</span>}
+      <InvitationReveal index={2} progress={copyProgress} reduced={staticCard} className={event.ceremonyAddress ? 'invitation-location invitation-location-pair' : 'invitation-location'}>
+        {event.ceremonyAddress && <div>
+          <span className="invitation-detail-label">Hôn lễ được cử hành</span>
+          <p>Tại Tư Gia</p>
+          <span className="invitation-address">{event.ceremonyAddress}</span>
+        </div>}
+        <div>
+          <span className="invitation-detail-label">{event.locationLabel || (event.ceremonyAddress ? 'Địa điểm đãi tiệc' : 'Địa điểm')}</span>
+          <p>{event.title}</p>
+          {event.hall && <span className="invitation-hall">{event.hall}</span>}
+          {event.address && <span className="invitation-address">{event.address}</span>}
+        </div>
       </InvitationReveal>
       <InvitationReveal as="dl" index={3} progress={copyProgress} reduced={staticCard} className="invitation-times">
-        <div><dt>{event.receptionTime ? 'Hôn lễ' : 'Bắt đầu tiệc'}</dt><dd>{event.time}</dd></div>
-        {event.receptionTime && <div><dt>Đãi tiệc</dt><dd>{event.receptionTime}</dd></div>}
+        <div><dt>{event.receptionTime ? 'Hôn lễ vào lúc' : 'Bắt đầu tiệc'}</dt><dd>{event.time}</dd></div>
+        {event.receptionTime && <div><dt>Đãi tiệc vào lúc</dt><dd>{event.receptionTime}</dd></div>}
       </InvitationReveal>
     </div>
     {!reduced && !compact && <motion.div className="paper-fold-shade" style={{ opacity: shade }} aria-hidden="true" />}<span className="paper-fold-spine" aria-hidden="true" />

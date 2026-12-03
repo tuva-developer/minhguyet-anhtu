@@ -8,15 +8,17 @@ function randomFor(id, channel) {
   return (hash >>> 0) / 4294967295;
 }
 
-export function wishNoteLayout(id, boardWidth, boardHeight, columns, contentHeight = 84) {
+export function wishNoteLayout(id, boardWidth, boardHeight, columns, contentHeight = 84, compact = false) {
   const width = Math.max(1, boardWidth);
   const cell = width / columns;
-  const paperWidth = Math.max(1, Math.min(width - 32, (cell - 20) * (.91 + randomFor(id, 'width') * .13)));
-  const paperHeight = Math.min(Math.max(84, contentHeight), Math.max(84, boardHeight - 40));
+  const insetX = compact ? 8 : 16;
+  const insetY = compact ? 10 : 18;
+  const paperWidth = Math.max(1, Math.min(width - 2 * insetX, (cell - 20) * (.91 + randomFor(id, 'width') * .13)));
+  const paperHeight = Math.min(Math.max(84, contentHeight), Math.max(84, boardHeight - 2 * insetY - 4));
   // Scatter over a fixed canvas; quantity affects stacking, never board height.
   // Margins accommodate the rotated paper and its shadow without clipping.
-  const left = 16 + randomFor(id, 'left') * Math.max(0, width - paperWidth - 32);
-  const top = 18 + randomFor(id, 'top') * Math.max(0, boardHeight - paperHeight - 36);
+  const left = insetX + randomFor(id, 'left') * Math.max(0, width - paperWidth - 2 * insetX);
+  const top = insetY + randomFor(id, 'top') * Math.max(0, boardHeight - paperHeight - 2 * insetY);
   return {
     left, top, width: paperWidth,
     height: paperHeight,
