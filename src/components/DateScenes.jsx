@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useTransform } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Photo, useMedia } from './Media';
 import { useEnterProgress, usePresentation, useScene, SceneHUD, seekScene } from './Scene';
 import { goTo } from '../lib/motion';
@@ -12,6 +12,18 @@ function InvitationReveal({ as = 'div', index, progress, reduced, className, chi
   const y = useTransform(progress, [start, start + .64], [18, 0]);
   const Tag = as === 'header' ? motion.header : as === 'dl' ? motion.dl : motion.div;
   return <Tag className={className} style={reduced ? undefined : { opacity, y }}>{children}</Tag>;
+}
+
+function InvitationAddress({ address, mapQuery, mapUrl }) {
+  if (!address) return null;
+  if (!mapUrl && !mapQuery) return <span className="invitation-address">{address}</span>;
+
+  const href = mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  return <a className="invitation-address invitation-map" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Mở Google Maps: ${address}`}>
+    <MapPin size={14} aria-hidden="true" />
+    <span>{address}</span>
+    <ArrowUpRight size={12} aria-hidden="true" />
+  </a>;
 }
 
 function DatePanel({ event, index, count, progress, reduced, active }) {
@@ -49,13 +61,13 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
         {event.ceremonyAddress && <div>
           <span className="invitation-detail-label">Hôn lễ được cử hành</span>
           <p>Tại Tư Gia</p>
-          <span className="invitation-address">{event.ceremonyAddress}</span>
+          <InvitationAddress address={event.ceremonyAddress} mapQuery={event.ceremonyMapQuery || event.ceremonyAddress} />
         </div>}
         <div>
           <span className="invitation-detail-label">{event.locationLabel || (event.ceremonyAddress ? 'Địa điểm đãi tiệc' : 'Địa điểm')}</span>
           <p>{event.title}</p>
           {event.hall && <span className="invitation-hall">{event.hall}</span>}
-          {event.address && <span className="invitation-address">{event.address}</span>}
+          <InvitationAddress address={event.address} mapQuery={event.mapQuery} mapUrl={event.mapUrl} />
         </div>
       </InvitationReveal>
       <InvitationReveal as="dl" index={3} progress={copyProgress} reduced={staticCard} className="invitation-times">
