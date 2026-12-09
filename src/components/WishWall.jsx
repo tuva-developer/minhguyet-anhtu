@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useDragControls, useMotionValue } from 'framer
 import { ArrowUpRight } from 'lucide-react';
 import WishNoteDialog from './WishNoteDialog';
 import { usePresentation } from './Scene';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 import { wishNoteLayout } from '../lib/wishLayout';
 
 function PinnedWish({ message, id, sentId, compact, reduced, wall, layout, layer, total, active, onLift, onRead }) {
+  const { ui } = useLanguage();
   const controls = useDragControls();
   const dragging = useRef(false);
   const touchStart = useRef(null);
@@ -45,10 +46,10 @@ function PinnedWish({ message, id, sentId, compact, reduced, wall, layout, layer
     onPointerDown={event => controls.start(event)}
     onDragStart={() => { dragging.current = true; onLift(id); }}
     onDragEnd={() => { setTimeout(() => { dragging.current = false; }, 0); }}>
-    <button type="button" className="note-pin" aria-label={`Di chuyển lời chúc của ${message.name}`} title="Kéo để di chuyển; dùng phím mũi tên khi chọn ghim, Home để đặt lại."
+    <button type="button" className="note-pin" aria-label={ui.moveWish(message.name)} title={ui.pinHint}
       onPointerDown={event => { event.stopPropagation(); onLift(id); controls.start(event); }}
       onKeyDown={move} onClick={event => event.stopPropagation()} />
-    <button ref={paper} type="button" className="wish-read-button" aria-label={`Đọc lời chúc của ${message.name}`}
+    <button ref={paper} type="button" className="wish-read-button" aria-label={ui.readWish(message.name)}
       onPointerDown={event => {
         clearTimeout(tapFallback.current);
         touchStart.current = event.isPrimary && event.pointerType === 'touch' ? { x: event.clientX, y: event.clientY } : null;
@@ -72,6 +73,7 @@ function PinnedWish({ message, id, sentId, compact, reduced, wall, layout, layer
 }
 
 export default function WishWall({ messages, sentId, status, onReload }) {
+  const { story, ui } = useLanguage();
   const wall = useRef(null);
   const [layout, setLayout] = useState({ width: 0, height: 360, columns: 2 });
   const [active, setActive] = useState(null);
@@ -92,8 +94,8 @@ export default function WishWall({ messages, sentId, status, onReload }) {
     const id = message.id || `${message.name}-${message.date}-${index}`;
     return { message, id, layer: messages.length - index };
   });
-  const loadError = status === 'unconfigured' ? 'Chưa kết nối Google Sheets.' : status === 'error' ? 'Chưa tải được lời chúc.' : '';
-  const reload = loadError && <button type="button" className="wish-board-reload" onClick={onReload}>Thử lại</button>;
+  const loadError = status === 'unconfigured' ? ui.boardUnavailable : status === 'error' ? ui.boardError : '';
+  const reload = loadError && <button type="button" className="wish-board-reload" onClick={onReload}>{ui.retry}</button>;
   return <div className="wish-board">
     <div ref={wall} className="pinned-notes wish-piles" role="group" aria-label={story.wishes.board}
       style={{ '--wish-count': messages.length }}>
@@ -102,11 +104,11 @@ export default function WishWall({ messages, sentId, status, onReload }) {
           wall={wall} layout={layout} layer={layer} total={messages.length} active={active === id} onLift={setActive} onRead={setSelected} />)}
       </AnimatePresence>
       {!messages.length && <div className="empty-notes">
-        <span role="status">{loadError || (status === 'loading' ? 'Đang tải lời chúc…' : story.wishes.empty)}</span>
+        <span role="status">{loadError || (status === 'loading' ? ui.boardLoading : story.wishes.empty)}</span>
         {reload}
       </div>}
     </div>
-    {messages.length > 0 && <p className="wish-drag-hint">Kéo tờ giấy để di chuyển. Chạm để đọc lời chúc.</p>}
+    {messages.length > 0 && <p className="wish-drag-hint">{ui.wishDragHint}</p>}
     {messages.length > 0 && loadError && <div className="wish-board-feedback"><span role="status">{loadError}</span>{reload}</div>}
     <AnimatePresence>{selected && <WishNoteDialog message={selected} onClose={() => setSelected(null)} />}</AnimatePresence>
   </div>;

@@ -1,0 +1,71 @@
+import { story } from './story';
+
+export const englishStory = {
+  catName: story.catName,
+  brand: 'OUR STORY',
+  chapters: story.chapters,
+  navigation: [
+    { id: 'couple', label: 'A portrait of love' },
+    { id: 'opening', label: 'A note from us' },
+    { id: 'story', label: 'Album' },
+    { id: 'event', label: 'Wedding schedule' },
+    { id: 'wishes', label: 'Well wishes' },
+  ],
+  opening: { title: ['One thread of fate,', 'a lifetime together.'], action: 'Open the invitation' },
+  actions: { calendar: 'WEDDING SCHEDULE', backTop: 'Back to top' },
+  cover: {
+    chapter: 'A JOURNEY OF LOVE',
+    prelude: 'ONE THREAD OF FATE TIES TWO LIVES TOGETHER.',
+    kicker: 'IT STARTED WITH THE LITTLE THINGS',
+    title: ['Two hearts,', 'one home.'],
+    body: `Come along with "${story.catName}" as our story unfolds.`,
+    next: 'EXPLORE OUR STORY',
+  },
+  letter: {
+    chapter: 'A NEW CHAPTER',
+    kicker: 'A NOTE FROM US',
+    title: ['Here’s to', 'a new chapter'],
+    paragraphs: [
+      'We met in our first year at the University of Science in Ho Chi Minh City. It took two years for us to reconnect, and we became a couple in 2019.',
+      'It was a rocky road. We broke up a few times and kept finding our way back to each other. Bánh Bao brought us together again and gave us a chance to make things right and grow together.',
+      'After seven years, we chose to start a new chapter in both our lives together.\nToday, we’re family.',
+      'This little invitation is our way of sharing the good news and asking you to celebrate with us. Thanks for stopping by!',
+    ],
+  },
+  album: {
+    chapter: 'MOMENTS TOGETHER',
+    title: ['Our moments', 'together.'],
+    ending: ['And now we’re about', 'to make a home together.'],
+    endingCaption: 'We’d love for you to celebrate with us.',
+    viewer: 'MOMENTS TOGETHER',
+    contact: 'OUR WEDDING ALBUM',
+  },
+  profiles: { chapter: 'A PORTRAIT OF LOVE' },
+  schedule: {
+    chapter: 'CELEBRATE WITH US', stamp: 'SAVE THE DATE', invitation: 'PLEASE JOIN US TO CELEBRATE',
+    next: 'NEXT EVENT', wishes: 'SEND YOUR WISHES',
+  },
+  wishes: {
+    chapter: 'YOUR TURN TO WRITE',
+    kicker: 'RSVP',
+    title: ['See you', 'at the wedding!'],
+    nameLabel: 'YOUR NAME',
+    messageLabel: 'YOUR MESSAGE (OPTIONAL)',
+    placeholder: 'Anything you’d like to tell us?',
+    submit: 'Send your response',
+    bottom: 'A FEW WORDS CAN MAKE OUR DAY',
+    board: 'WISH BOARD',
+    empty: 'We’re waiting for your first wish.',
+    noteHeading: 'A WISH TO KEEP',
+    noteFrom: 'A WISH FROM',
+  },
+  closing: {
+    kicker: 'FROM BOTH OF US',
+    title: ['Thank you', 'for being here.'],
+    paragraphs: [
+      'We still have so much to look forward to together.',
+      'Thanks for stopping by. We hope to see you on our special day!',
+    ],
+    signature: 'WITH LOVE, FROM BOTH OF US',
+  },
+};

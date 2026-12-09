@@ -6,9 +6,10 @@ import { useScene, useEnterProgress, usePresentation, SceneHUD } from './Scene';
 import { goTo } from '../lib/motion';
 import { interval, OPENING_TIMELINE } from '../lib/openingTimeline';
 import CoverCamera from './CoverCamera';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 export function Cover({ openingProgress }) {
+  const { story, ui } = useLanguage();
   const { site, cover, mobileCover } = useMedia();
   const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
   const coverPhoto = compact ? mobileCover : cover;
@@ -52,7 +53,7 @@ export function Cover({ openingProgress }) {
       <div className="hero-aura" /><span className="hero-year" aria-hidden="true">20<br />27</span>
       <motion.div className="hero-window" style={reduced || compact ? { left: '0%', top: '0%', width: '100%', height: '100%', rotate: 0 } : { left: photoLeft, top: photoTop, width: photoWidth, height: photoHeight, rotate: photoRotate }}>{coverPhoto ? reduced ? <CinemaPhoto photo={coverPhoto} priority /> : <CoverCamera photo={coverPhoto} progress={openingProgress} scroll={progress} compact={compact} /> : <PaperMonogram />}<div className="hero-window-shade" /></motion.div>
       <motion.div className="cinema-names" style={{ opacity: scrollMotion ? namesOpacity : 1 }}>
-        <h1 aria-label={`${site.groomFull} và ${site.brideFull}`}>
+        <h1 aria-label={`${site.groomFull} ${ui.and} ${site.brideFull}`}>
           <motion.span className="name-upper" style={{ x: scrollMotion ? upperX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryUpperX, opacity: entryOpacity }}>{site.groom}</motion.span></motion.span>
           {compact && <motion.span className="name-connector" aria-hidden="true" style={reduced ? undefined : { opacity: entryOpacity }}>and</motion.span>}
           <motion.span className="name-lower" style={{ x: scrollMotion ? lowerX : 0 }}><motion.span className="name-enter" style={reduced ? { x: 0, opacity: 1 } : { x: entryLowerX, opacity: entryOpacity }}>{site.bride}</motion.span></motion.span>
@@ -85,11 +86,12 @@ function LitPhrase({ children, index, progress, reduced }) {
 function LetterParagraph({ children, index, progress, reduced }) {
   const start = .14 + index * .12;
   const opacity = useTransform(progress, [start, start + .48], [0, 1]);
-  const y = useTransform(progress, [start, start + .55], [12, 0]);
+  const y = useTransform(progress, [start, Math.min(1, start + .55)], [12, 0]);
   return <motion.p className="reading-paragraph" style={reduced ? undefined : { opacity, y }}>{children}</motion.p>;
 }
 
 export function Letter() {
+  const { story } = useLanguage();
   const { couple, albumLead } = useMedia();
   const { reduced, compact } = usePresentation();
   const textRef = useRef(null), imageRef = useRef(null);
@@ -106,9 +108,9 @@ export function Letter() {
     <div className={`reading-spread ${couple ? '' : 'reading-without-photo'}`}>
     <motion.div ref={textRef} className="reading-content" style={reduced ? undefined : { y: paperY, opacity: paperOpacity }}>
       <div className="letter-dateline"><span className="cinema-kicker">{story.letter.kicker}</span></div>
-      <h2>{phrases.map((phrase, index) => <LitPhrase key={phrase} index={index} progress={textEntry} reduced={reduced}>{phrase}</LitPhrase>)}</h2>
+      <h2>{phrases.map((phrase, index) => <LitPhrase key={index} index={index} progress={textEntry} reduced={reduced}>{phrase}</LitPhrase>)}</h2>
       <motion.div className="reading-rule" style={{ scaleX: reduced ? 1 : textEntry, transformOrigin: 'left' }} />
-      {story.letter.paragraphs.map((paragraph, index) => <LetterParagraph key={paragraph} index={index} progress={textEntry} reduced={reduced}>{paragraph}</LetterParagraph>)}
+      {story.letter.paragraphs.map((paragraph, index) => <LetterParagraph key={index} index={index} progress={textEntry} reduced={reduced}>{paragraph}</LetterParagraph>)}
     </motion.div>
     {couple && <div className="reading-image-slot"><motion.figure ref={imageRef} className="reading-image" style={reduced ? undefined : { opacity: imageOpacity }}>
       <div className="reading-photo-window"><motion.div className="letter-photo-intro" style={reduced ? undefined : { scale: photoScale }}><Photo photo={couple} /></motion.div>

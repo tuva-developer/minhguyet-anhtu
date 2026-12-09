@@ -1,3 +1,4 @@
+import { useLanguage } from './Language';
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
@@ -164,11 +165,12 @@ export function seekScene(ref, fraction) {
 }
 
 export function SceneHUD({ number, label, progress, children, style, showProgress = true }) {
+  const { ui } = useLanguage();
   const { compact } = usePresentation();
   const next = event => {
     const current = event.currentTarget.closest('.film-scene');
     const scenes = [...document.querySelectorAll('.film-scene, #wishes, #closing')];
     scenes[scenes.indexOf(current) + 1]?.scrollIntoView({ behavior: prefersReduced() ? 'instant' : 'smooth', block: 'start' });
   };
-  return <motion.div className="scene-hud" style={style}><div><span>{number}</span><span className="hud-rule" /><span>{label}</span></div>{children || <button type="button" className="hud-scroll" onClick={next}>{compact ? 'TIẾP TỤC' : 'TIẾP TỤC CÂU CHUYỆN'} <ArrowDown size={13} /></button>}{!compact && showProgress && <div className="scene-progress"><motion.i style={{ scaleX: progress }} /></div>}</motion.div>;
+  return <motion.div className="scene-hud" style={style}><div><span>{number}</span><span className="hud-rule" /><span>{label}</span></div>{children || <button type="button" className="hud-scroll" onClick={next}>{compact ? ui.continue : ui.continueStory} <ArrowDown size={13} /></button>}{!compact && showProgress && <div className="scene-progress"><motion.i style={{ scaleX: progress }} /></div>}</motion.div>;
 }

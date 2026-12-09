@@ -5,9 +5,10 @@ import { SceneHUD, useEnterProgress, usePresentation, useSceneMedia } from './Sc
 import { goTo } from '../lib/motion';
 import LoveMark from './LoveMark';
 import { useId, useRef } from 'react';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
+  const { ui } = useLanguage();
   const { site, bride: bridePhoto, groom } = useMedia();
   const profile = site.profiles?.[bride ? 'bride' : 'groom'];
   const occupation = profile?.occupation || (bride ? 'Designer' : 'Developer');
@@ -34,7 +35,7 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
 
   return <article className={`family-person ${bride ? 'family-bride' : 'family-groom'} ${portrait ? '' : 'family-without-photo'}`} aria-label={fullName}>
     <div className="family-name">
-      <motion.span className="family-role" style={{ y: reduced ? 0 : roleY, opacity: reduced ? 1 : roleOpacity }}>{bride ? 'CÔ DÂU' : 'CHÚ RỂ'}</motion.span>
+      <motion.span className="family-role" style={{ y: reduced ? 0 : roleY, opacity: reduced ? 1 : roleOpacity }}>{bride ? ui.bride : ui.groom}</motion.span>
       <motion.h3 style={{ x: reduced ? 0 : nameX, y: reduced ? 0 : nameY, opacity: reduced ? 1 : nameOpacity }}>{fullName}</motion.h3>
       <motion.span className="family-career" style={reduced ? undefined : { y: careerY, opacity: careerOpacity }}>{occupation}</motion.span>
     </div>
@@ -50,6 +51,7 @@ function Portrait({ bride = false, progress, reduced, compact, mediaReady }) {
 }
 
 export default function Families() {
+  const { story, ui } = useLanguage();
   const ref = useRef(null);
   const { reduced, compact } = usePresentation();
   const entry = useEnterProgress(ref, { duration: 1.05 });
@@ -70,7 +72,7 @@ export default function Families() {
         <Portrait bride progress={entry} reduced={reduced} compact={compact} mediaReady={mediaReady} />
         <span className="family-heart" aria-hidden="true"><LoveMark decorative /></span>
       </div>
-      <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>LỜI NGỎ <ArrowDown size={14} /></button></SceneHUD>
+      <SceneHUD number={story.chapters.couple} label={story.profiles.chapter} showProgress={false}><button className="hud-scroll" onClick={() => goTo('opening')}>{ui.letter} <ArrowDown size={14} /></button></SceneHUD>
     </div>
   </section>;
 }

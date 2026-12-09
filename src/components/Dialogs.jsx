@@ -3,9 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Pause, Play, X } from 'lucide-react';
 import { Photo } from './Media';
 import { ease } from '../lib/motion';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 export function Modal({ children, onClose, label, className = '', backdropClassName = '', descriptionId }) {
+  const { ui } = useLanguage();
   const dialog = useRef(null);
   useEffect(() => {
     const previous = document.activeElement;
@@ -26,12 +27,13 @@ export function Modal({ children, onClose, label, className = '', backdropClassN
   }, [onClose]);
   return <motion.div className={`modal-backdrop ${backdropClassName}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <motion.div ref={dialog} className={`modal-content ${className}`} role="dialog" aria-modal="true" aria-label={label} aria-describedby={descriptionId} tabIndex={-1} initial={{ y: 24 }} animate={{ y: 0 }} exit={{ y: 16 }} transition={{ duration: .35, ease }}>
-      <button className="modal-close" onClick={onClose} aria-label="Đóng"><X size={21} strokeWidth={1.5} /></button>{children}
+      <button className="modal-close" onClick={onClose} aria-label={ui.close}><X size={21} strokeWidth={1.5} /></button>{children}
     </motion.div>
   </motion.div>;
 }
 
 export function PhotoViewer({ photos, selection, onSelect, onClose }) {
+  const { story, ui } = useLanguage();
   const [auto, setAuto] = useState(false);
   const touch = useRef(null);
   const reduced = useReducedMotion();
@@ -47,10 +49,10 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   useEffect(() => { if (!auto || !many) return; const timer = setInterval(next, 3500); return () => clearInterval(timer); }, [auto, many, next]);
   if (!photo) return null;
   const layoutId = !reduced && photo.id === selection.initialId ? `${selection.origin}-${photo.id}` : undefined;
-  return <Modal label="Album ảnh cưới" onClose={onClose} className="photo-dialog"><div className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
+  return <Modal label={ui.weddingAlbum} onClose={onClose} className="photo-dialog"><div className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
     <div className="viewer-heading"><span>{story.album.viewer}</span><small>{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small></div>
     <AnimatePresence mode="wait" initial={false}><motion.div key={photo.id} className="viewer-surface" layoutId={layoutId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25, layout: { duration: .45, ease } }}><Photo showStatus photo={photo} priority /></motion.div></AnimatePresence>
-    {many && <><button className="photo-nav prev" onClick={prev} aria-label="Ảnh trước"><ArrowLeft size={23} strokeWidth={1.4} /></button><button className="photo-nav next" onClick={next} aria-label="Ảnh tiếp"><ArrowRight size={23} strokeWidth={1.4} /></button></>}
-    <div className="photo-caption">{many && <button className="slideshow-button" onClick={() => setAuto(value => !value)} aria-label={auto ? 'Dừng slideshow' : 'Phát slideshow'}>{auto ? <Pause size={15} /> : <Play size={15} />}<span>{auto ? 'Dừng một chút' : 'Tự lật trang'}</span></button>}<small>{index + 1} / {photos.length}</small></div>
+    {many && <><button className="photo-nav prev" onClick={prev} aria-label={ui.previousPhoto}><ArrowLeft size={23} strokeWidth={1.4} /></button><button className="photo-nav next" onClick={next} aria-label={ui.nextPhoto}><ArrowRight size={23} strokeWidth={1.4} /></button></>}
+    <div className="photo-caption">{many && <button className="slideshow-button" onClick={() => setAuto(value => !value)} aria-label={auto ? ui.pauseSlideshow : ui.playSlideshow}>{auto ? <Pause size={15} /> : <Play size={15} />}<span>{auto ? ui.pause : ui.slideshow}</span></button>}<small>{index + 1} / {photos.length}</small></div>
   </div></Modal>;
 }

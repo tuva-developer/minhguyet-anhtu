@@ -4,7 +4,7 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import { Photo, useMedia } from './Media';
 import { useEnterProgress, usePresentation, useScene, SceneHUD, seekScene } from './Scene';
 import { goTo } from '../lib/motion';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 function InvitationReveal({ as = 'div', index, progress, reduced, className, children }) {
   const start = index * .12;
@@ -15,11 +15,12 @@ function InvitationReveal({ as = 'div', index, progress, reduced, className, chi
 }
 
 function InvitationAddress({ address, mapQuery, mapUrl }) {
+  const { ui } = useLanguage();
   if (!address) return null;
   if (!mapUrl && !mapQuery) return <span className="invitation-address">{address}</span>;
 
   const href = mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
-  return <a className="invitation-address invitation-map" href={href} target="_blank" rel="noopener noreferrer" aria-label={`Mở Google Maps: ${address}`}>
+  return <a className="invitation-address invitation-map" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${ui.openMap}: ${address}`}>
     <MapPin size={14} aria-hidden="true" />
     <span>{address}</span>
     <ArrowUpRight size={12} aria-hidden="true" />
@@ -27,6 +28,7 @@ function InvitationAddress({ address, mapQuery, mapUrl }) {
 }
 
 function DatePanel({ event, index, count, progress, reduced, active }) {
+  const { story, ui } = useLanguage();
   const { eventPhotos, site } = useMedia();
   const { compact } = usePresentation();
   const copyRef = useRef(null);
@@ -59,20 +61,20 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
       </InvitationReveal>
       <InvitationReveal index={2} progress={copyProgress} reduced={staticCard} className={event.ceremonyAddress ? 'invitation-location invitation-location-pair' : 'invitation-location'}>
         {event.ceremonyAddress && <div>
-          <span className="invitation-detail-label">Hôn lễ được cử hành</span>
-          <p>Tại Tư Gia</p>
+          <span className="invitation-detail-label">{ui.ceremonyVenue}</span>
+          <p>{ui.familyHome}</p>
           <InvitationAddress address={event.ceremonyAddress} mapQuery={event.ceremonyMapQuery || event.ceremonyAddress} />
         </div>}
         <div>
-          <span className="invitation-detail-label">{event.locationLabel || (event.ceremonyAddress ? 'Địa điểm đãi tiệc' : 'Địa điểm')}</span>
+          <span className="invitation-detail-label">{event.locationLabel || (event.ceremonyAddress ? ui.receptionVenue : ui.venue)}</span>
           <p>{event.title}</p>
           {event.hall && <span className="invitation-hall">{event.hall}</span>}
           <InvitationAddress address={event.address} mapQuery={event.mapQuery} mapUrl={event.mapUrl} />
         </div>
       </InvitationReveal>
       <InvitationReveal as="dl" index={3} progress={copyProgress} reduced={staticCard} className="invitation-times">
-        <div><dt>{event.receptionTime ? 'Hôn lễ vào lúc' : 'Bắt đầu tiệc'}</dt><dd>{event.time}</dd></div>
-        {event.receptionTime && <div><dt>Đãi tiệc vào lúc</dt><dd>{event.receptionTime}</dd></div>}
+        <div><dt>{event.receptionTime ? ui.ceremony : ui.receptionStarts}</dt><dd>{event.time}</dd></div>
+        {event.receptionTime && <div><dt>{ui.reception}</dt><dd>{event.receptionTime}</dd></div>}
       </InvitationReveal>
     </div>
     {!reduced && !compact && <motion.div className="paper-fold-shade" style={{ opacity: shade }} aria-hidden="true" />}<span className="paper-fold-spine" aria-hidden="true" />
@@ -81,6 +83,7 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
 }
 
 export default function Schedule() {
+  const { story, ui } = useLanguage();
   const { site } = useMedia();
   const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
   const [active, setActive] = useState(0);
@@ -111,9 +114,9 @@ export default function Schedule() {
       window.removeEventListener('resize', schedule);
     };
   }, [compact, ref, count]);
-  return <section id="event" className="film-scene dates-film" ref={ref} style={{ height: reduced || compact ? 'auto' : `${count * 88 + 100}svh` }} aria-label="Ba cuộc hẹn ngày cưới"><div className="film-stage dates-stage" data-active={active}>
+  return <section id="event" className="film-scene dates-film" ref={ref} style={{ height: reduced || compact ? 'auto' : `${count * 88 + 100}svh` }} aria-label={ui.weddingEvents}><div className="film-stage dates-stage" data-active={active}>
     {site.events.map((event, index) => <DatePanel key={event.id} event={event} index={index} count={count} progress={progress} reduced={reduced} active={active === index} />)}
-    {compact && <nav className="mobile-date-nav date-tabs" aria-label="Chọn lịch cưới">{site.events.map((event, index) => <button key={event.id} aria-current={active === index ? 'location' : undefined} aria-controls={`event-${event.id}`} onClick={() => goTo(`event-${event.id}`, true)}>{event.name}</button>)}</nav>}
+    {compact && <nav className="mobile-date-nav date-tabs" aria-label={ui.chooseEvent}>{site.events.map((event, index) => <button key={event.id} aria-current={active === index ? 'location' : undefined} aria-controls={`event-${event.id}`} onClick={() => goTo(`event-${event.id}`, true)}>{event.shortName || event.name}</button>)}</nav>}
     {!compact && <SceneHUD number={story.chapters.event} label={story.schedule.chapter} progress={progress}><div className="scene-tabs date-tabs">{site.events.map((event, index) => <button key={event.id} aria-pressed={active === index} onClick={() => seekScene(ref, (index + .5) / count)}>{event.name}</button>)}</div></SceneHUD>}
     </div></section>;
 }

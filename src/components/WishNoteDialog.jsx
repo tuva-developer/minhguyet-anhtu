@@ -1,11 +1,12 @@
 import { useId } from 'react';
 import { CalendarDays, Heart } from 'lucide-react';
 import { Modal } from './Dialogs';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 export default function WishNoteDialog({ message, onClose }) {
+  const { story, ui } = useLanguage();
   const textId = useId();
-  return <Modal label={`Lời chúc của ${message.name}`} onClose={onClose} className="note-dialog" backdropClassName="note-backdrop" descriptionId={textId}>
+  return <Modal label={ui.wishBy(message.name)} onClose={onClose} className="note-dialog" backdropClassName="note-backdrop" descriptionId={textId}>
     <article className="note-letter">
       <span className="note-letter-pin" aria-hidden="true" />
       <header className="note-letter-header">
@@ -20,7 +21,7 @@ export default function WishNoteDialog({ message, onClose }) {
       <footer className="note-letter-footer">
         <Heart size={14} fill="currentColor" strokeWidth={1} aria-hidden="true" />
         <span>{story.wishes.noteHeading}</span>
-        <button type="button" onClick={onClose}>Gấp lại</button>
+        <button type="button" onClick={onClose}>{ui.foldNote}</button>
       </footer>
     </article>
   </Modal>;

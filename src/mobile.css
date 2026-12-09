@@ -112,7 +112,7 @@
   .dates-film { --mobile-date-nav-height: calc(54px + env(safe-area-inset-bottom, 0px)); --mobile-date-card-height: calc(100svh - 66px - var(--mobile-date-nav-height)); --mobile-date-photo-height: clamp(140px, 25svh, 240px); scroll-margin-top: 66px; }
   .dates-stage { height: auto; min-height: 0; perspective: none; overflow: visible; padding: 0; }
   .mobile-date-nav { position: sticky; top: auto; bottom: 0; z-index: 30; display: flex; gap: 8px; min-height: var(--mobile-date-nav-height); padding: 4px 6% calc(4px + env(safe-area-inset-bottom, 0px)); background: var(--wine); color: var(--paper); border-top: 1px solid #f4eee526; box-shadow: 0 -6px 20px #2b0b1126; }
-  .mobile-date-nav button { flex: 1; min-width: 0; min-height: 44px; padding: 10px 0; background: transparent; border-bottom: 2px solid transparent; font-size: 11px; line-height: 1.5; color: inherit; }
+  .mobile-date-nav button { flex: 1; min-width: 0; min-height: 44px; padding: 6px 0; background: transparent; border-bottom: 2px solid transparent; font-size: 11px; line-height: 1.5; color: inherit; white-space: normal; text-wrap: balance; }
   .mobile-date-nav button[aria-current] { color: #e2b998; border-bottom-color: currentColor; }
   .dates-stage .date-panel { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--mobile-date-photo-height) auto minmax(min-content, 1fr) auto; gap: 12px; min-height: var(--mobile-date-card-height); height: auto; padding: 0 7% 12px; scroll-margin-top: 66px; box-shadow: none; transform: none; pointer-events: auto; }
   .date-panel::before { content: ''; grid-row: 1; height: 100%; min-height: 0; }

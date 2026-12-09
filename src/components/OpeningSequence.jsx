@@ -4,7 +4,7 @@ import { MailOpen, Pointer } from 'lucide-react';
 import { prefersReduced } from '../lib/motion';
 import { OPENING_TIMELINE, smoothOpening } from '../lib/openingTimeline';
 import { heartThreadPath } from '../lib/threadHeart';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 import { usePresentation } from './Scene';
 
 const TIMING = { draw: 1.95, fontWait: 950 };
@@ -17,6 +17,7 @@ export function shouldPlayOpening() {
 }
 
 export default function OpeningSequence({ progress, onComplete, onReveal, onPlayMusic }) {
+  const { story, ui } = useLanguage();
   const { reduced } = usePresentation();
   const [fontState, setFontState] = useState('pending');
   const [opening, setOpening] = useState(false);
@@ -69,7 +70,7 @@ export default function OpeningSequence({ progress, onComplete, onReveal, onPlay
     Promise.race([fonts, new Promise(resolve => { timeout = setTimeout(() => resolve('fallback'), TIMING.fontWait); })])
       .then(state => { if (!disposed) setFontState(state); clearTimeout(timeout); });
     return () => { disposed = true; clearTimeout(timeout); };
-  }, []);
+  }, [story.opening.title]);
 
   useLayoutEffect(() => {
     if (!path.current) return;
@@ -92,7 +93,9 @@ export default function OpeningSequence({ progress, onComplete, onReveal, onPlay
     document.body.style.overflow = 'hidden';
     root.current?.focus({ preventScroll: true });
     const key = event => {
-      if (event.key === 'Tab') { event.preventDefault(); button.current?.focus({ preventScroll: true }); }
+      if (event.key !== 'Tab') return;
+      event.preventDefault();
+      button.current?.focus({ preventScroll: true });
     };
     window.addEventListener('keydown', key);
     return () => {
@@ -106,13 +109,13 @@ export default function OpeningSequence({ progress, onComplete, onReveal, onPlay
     };
   }, []);
 
-  return <div ref={root} className="opening-intro" role="dialog" aria-modal="true" aria-label="Mở thiệp cưới" tabIndex={-1}
+  return <div ref={root} className="opening-intro" role="dialog" aria-modal="true" aria-label={ui.openInvitation} tabIndex={-1}
     data-phase={opening ? 'opening' : 'drawing'}>
     <div ref={leftPaper} className="intro-paper intro-paper-left" aria-hidden="true" />
     <div ref={rightPaper} className="intro-paper intro-paper-right" aria-hidden="true" />
     <motion.div className="intro-content" style={{ opacity: contentOpacity }}>
       <p className={`intro-title ${fontState === 'ready' ? '' : 'uses-fallback'}`} data-font-state={fontState}>
-        {story.opening.title.map((line, row) => <span className="intro-title-line" key={line}>
+        {story.opening.title.map((line, row) => <span className="intro-title-line" key={row}>
           <motion.span className="intro-line-text" initial={titleHidden(row)} animate={fontState === 'pending' ? titleHidden(row) : titleVisible}
             transition={{ delay: row * .22, duration: 1, ease: [.25, .1, .25, 1] }}>
             {row ? <em>{line}</em> : line}

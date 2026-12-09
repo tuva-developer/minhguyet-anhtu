@@ -1,28 +1,32 @@
 import LoveMark from './LoveMark';
 import { createContext, useCallback, useContext, useId, useMemo, useState } from 'react';
 import { usePresentation } from './Scene';
+import { useLanguage } from './Language';
+import { localizeWedding } from '../data/site.en';
 
 const MediaContext = createContext(null);
 
-export function normalizePhotos(input) {
+export function normalizePhotos(input, fallbackAlt = 'Khoảnh khắc của chúng mình') {
   const seen = new Set();
   return (Array.isArray(input) ? input : []).flatMap(photo => {
     if (!photo || typeof photo.src !== 'string' || !photo.src.trim()) return [];
     const id = String(photo.id || photo.src);
     if (seen.has(id)) return [];
     seen.add(id);
-    return [{ ...photo, id, alt: photo.alt || 'Khoảnh khắc của chúng mình' }];
+    return [{ ...photo, id, alt: photo.alt || fallbackAlt }];
   });
 }
 
-export function MediaProvider({ site, children }) {
+export function MediaProvider({ site: wedding, children }) {
+  const { language, ui } = useLanguage();
+  const site = useMemo(() => language === 'en' ? localizeWedding(wedding) : wedding, [wedding, language]);
   const [failed, setFailed] = useState(() => new Set());
   const fail = useCallback(src => setFailed(previous => {
     if (previous.has(src)) return previous;
     return new Set([...previous, src]);
   }), []);
   const value = useMemo(() => {
-    const photos = normalizePhotos(site.photos).filter(photo => !failed.has(photo.src));
+    const photos = normalizePhotos(site.photos, ui.photoFallback).filter(photo => !failed.has(photo.src));
     const available = photo => {
       if (!photo?.src || failed.has(photo.src)) return null;
       return photo.cutout && (failed.has(photo.cutout.src) || failed.has(photo.cutout.maskSrc)) ? { ...photo, cutout: null } : photo;
@@ -49,23 +53,25 @@ export function MediaProvider({ site, children }) {
       site, photos, fail,
       cover, mobileCover, couple, bride, groom, albumLead, eventPhotos,
     };
-  }, [site, failed, fail]);
+  }, [site, failed, fail, ui.photoFallback]);
   return <MediaContext.Provider value={value}>{children}</MediaContext.Provider>;
 }
 
 export const useMedia = () => useContext(MediaContext);
 
 function PhotoUpdating({ photo }) {
-  return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>Ảnh đang đợi retouch ^.^</span></span> : null;
+  const { ui } = useLanguage();
+  return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>{ui.retouchPending}</span></span> : null;
 }
 
 export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, ...props }) {
+  const { ui } = useLanguage();
   const { fail, cover, mobileCover } = useMedia();
   const { ready } = usePresentation();
   if (!photo) return null;
   const enabled = ready || photo.src === cover?.src || photo.src === mobileCover?.src;
   const updating = showStatus && photo.retouchStatus === 'pending';
-  return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? photo.src : undefined} alt={alt && updating ? `${alt} — Ảnh đang cập nhật` : alt} data-retouch-status={photo.retouchStatus}
+  return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? photo.src : undefined} alt={alt && updating ? `${alt} — ${ui.photoUpdating}` : alt} data-retouch-status={photo.retouchStatus}
     srcSet={enabled ? photo.srcSet || undefined : undefined} sizes={photo.srcSet ? sizes : undefined}
     width={photo.width || undefined} height={photo.height || undefined}
     style={{ aspectRatio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : 'auto 2 / 3', objectPosition: photo.position || '50% 40%', ...style }}

@@ -4,15 +4,17 @@ import Reveal from './Reveal';
 import { goTo } from '../lib/motion';
 import { usePresentation } from './Scene';
 import { heartThreadPath, heartThreadViewBox } from '../lib/threadHeart';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 export function PageLabel({ number, children, light = false }) {
-  return <div className={`page-label ${light ? 'on-dark' : ''}`}><span>CHƯƠNG {number}</span><span className="label-rule" /><span>{children}</span></div>;
+  const { ui } = useLanguage();
+  return <div className={`page-label ${light ? 'on-dark' : ''}`}><span>{ui.chapter} {number}</span><span className="label-rule" /><span>{children}</span></div>;
 }
 
 export function Colophon() {
+  const { story, ui } = useLanguage();
   const { reduced } = usePresentation();
-  return <footer className="colophon" id="closing" data-scene-mode={reduced ? 'static' : 'enter'} aria-label="Lời cảm ơn">
+  return <footer className="colophon" id="closing" data-scene-mode={reduced ? 'static' : 'enter'} aria-label={ui.thanks}>
     <span className="eyebrow">{story.closing.kicker}</span>
     <svg className="closing-heart" viewBox={heartThreadViewBox} aria-hidden="true">
       {reduced && <path d={heartThreadPath} vectorEffect="non-scaling-stroke" />}

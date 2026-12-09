@@ -29,6 +29,44 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.025em; }
 .desktop-contents { gap: 20px; }
 .desktop-contents button, .sound-button, .header-rsvp { font-size: 12px; line-height: 1.5; }
 .header-actions { gap: 18px; }
+.language-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #e7bd9f70;
+  border-radius: 999px;
+  background: #2f0c15a6;
+}
+.language-switch button {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  min-height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #f2d6c3;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  transition: background-color .2s, color .2s;
+}
+.language-switch button:hover { background: #e7bd9f26; }
+.language-switch button[aria-pressed="true"] { background: var(--paper); color: var(--wine-dark); }
+.language-switch button:focus-visible { outline: 2px solid #e7bd9f; outline-offset: 1px; }
+@media (max-width: 700px) {
+  .masthead .language-switch { gap: 1px; padding: 2px; }
+  .masthead .language-switch button { min-width: 27px; min-height: 30px; }
+}
+@media (max-width: 480px) {
+  .masthead { padding-inline: 12px; gap: 6px; }
+  .masthead .header-actions { gap: 5px; }
+  .masthead .sound-bars { display: none; }
+}
+@media (max-width: 360px) {
+  .masthead .brand > span { font-size: 16px; }
+}
 .header-rsvp { padding: 12px 15px; }
 
 /* Equal name sizes; the complete names remain readable below the display. */

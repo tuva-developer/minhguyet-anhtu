@@ -15,9 +15,11 @@ import OpeningSequence, { shouldPlayOpening } from './components/OpeningSequence
 import { OPENING_TIMELINE } from './lib/openingTimeline';
 import { prefersReduced } from './lib/motion';
 import { PresentationProvider } from './components/Scene';
+import { LanguageProvider, useLanguage } from './components/Language';
 import DesktopMotion from './components/DesktopMotion';
 
 function Magazine() {
+  const { ui } = useLanguage();
   const { site, photos } = useMedia();
   const [opening, setOpening] = useState(shouldPlayOpening);
   const [coverRevealing, setCoverRevealing] = useState(!opening);
@@ -63,7 +65,7 @@ function Magazine() {
       if (music.paused) tryAutoplay();
     }
     function playAfterGesture(event) {
-      if (!event.isTrusted || event.target?.closest?.('.sound-button, .opening-intro')) return;
+      if (!event.isTrusted || event.target?.closest?.('.sound-button, .opening-intro, .language-switch')) return;
       if (event.type === 'keydown' && (event.repeat || event.ctrlKey || event.metaKey || event.altKey || ['Tab', 'Escape'].includes(event.key))) return;
       if (event.type === 'touchend') window.removeEventListener('touchend', playAfterGesture, true);
       if (music.paused) tryAutoplay();
@@ -93,7 +95,7 @@ function Magazine() {
     setAudioError('');
     setLoadingAudio(true);
     try { music.volume = .55; await music.play(); }
-    catch { setAudioError('Chưa phát được nhạc. Bạn thử bật lại nhé.'); }
+    catch { setAudioError('musicRetry'); }
     finally { setLoadingAudio(false); }
   }
   function toggleMusic() {
@@ -104,7 +106,7 @@ function Magazine() {
   return <PresentationProvider ready={!opening}><LayoutGroup id="wedding-magazine">
     <DesktopMotion />
     <div className="wedding-content" inert={opening ? '' : undefined}>
-    <a className="skip-link" href="#couple">Đến nội dung chính</a>
+    <a className="skip-link" href="#couple">{ui.skipContent}</a>
     <Header playing={playing} loading={loadingAudio} onMusic={toggleMusic} />
     <main ref={main} className="soi-duyen">
       <StoryFlow><Cover openingProgress={openingProgress} /><Families /><Letter /><Album onPhoto={openPhoto} /></StoryFlow>
@@ -115,8 +117,8 @@ function Magazine() {
     </main>
     <audio id="music" ref={audio} src={site.musicUrl || undefined} loop preload="none"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-      onError={() => { setPlaying(false); setAudioError('Không tải được nhạc. Nội dung thiệp vẫn sẵn sàng để xem.'); }} />
-    {audioError && <div className="audio-notice" role="status"><span>{audioError}</span><button onClick={() => setAudioError('')} aria-label="Đóng thông báo nhạc">×</button></div>}
+      onError={() => { setPlaying(false); setAudioError('musicUnavailable'); }} />
+    {audioError && <div className="audio-notice" role="status"><span>{ui[audioError]}</span><button onClick={() => setAudioError('')} aria-label={ui.dismissMusic}>×</button></div>}
     <AnimatePresence>
       {modal === 'photo' && selection && photos.length > 0 && <PhotoViewer photos={photos} selection={selection} onSelect={onSelect} onClose={close} />}
     </AnimatePresence>
@@ -126,5 +128,5 @@ function Magazine() {
 }
 
 export default function App({ site = wedding }) {
-  return <MotionConfig reducedMotion="user"><MediaProvider site={site}><Magazine /></MediaProvider></MotionConfig>;
+  return <LanguageProvider groom={site.groom} bride={site.bride}><MotionConfig reducedMotion="user"><MediaProvider site={site}><Magazine /></MediaProvider></MotionConfig></LanguageProvider>;
 }

@@ -7,7 +7,7 @@ import Reveal from './Reveal';
 import { useStoryFlow } from './StoryFlow';
 import { goTo } from '../lib/motion';
 import { ALBUM_DOCK_PROGRESS } from '../lib/useLetterTransfer';
-import { story } from '../data/story';
+import { useLanguage } from './Language';
 
 const clamp = x => Math.max(0, Math.min(1, x));
 const mix = (a, b, p) => a + (b - a) * p;
@@ -18,6 +18,7 @@ const phaseAt = p => p < gridStart ? 'stack' : p < gridEnd ? 'grid' : 'full';
 const desktopColumns = count => count === 3 ? 3 : count <= 4 ? Math.min(count, 2) : count <= 6 ? 3 : 4;
 
 function Tile({ photo, index, count, progress, reduced, phase, viewport, onPhoto, photoOwnership, leadSrc, exitIndex, activeIndex, mediaReady }) {
+  const { ui } = useLanguage();
   const frame = useTransform(progress, p => {
     const { w, h } = viewport;
     const cols = desktopColumns(count);
@@ -60,7 +61,7 @@ function Tile({ photo, index, count, progress, reduced, phase, viewport, onPhoto
   const dockShade = useTransform(progress, [.08, .24], [1, 0]);
   const accessible = reduced || phase === 'grid' || index === activeIndex;
   return <motion.div className={`reel-frame montage-tile ${index === activeIndex ? 'is-current' : ''}`} data-photo-id={photo.id} style={reduced ? undefined : { x, y, width, height, rotate, opacity, '--reel-radius': radius, zIndex: index === activeIndex ? 5 : 4 }} inert={!accessible ? '' : undefined}>
-    <button className="reel-photo-button" onClick={() => onPhoto(photo.id, 'reel')} aria-label={`Xem ảnh: ${photo.caption || photo.alt}`} tabIndex={accessible ? 0 : -1}>
+    <button className="reel-photo-button" onClick={() => onPhoto(photo.id, 'reel')} aria-label={`${ui.viewPhoto}: ${photo.caption || photo.alt}`} tabIndex={accessible ? 0 : -1}>
       <motion.div className="reel-surface" layoutId={`reel-${photo.id}`}>{mediaReady && (!reduced && (index === 0 || index === exitIndex) ? <><CinemaPhoto showStatus photo={photo} />{index === 0 && <motion.div className="travel-photo-shade" style={{ opacity: dockShade }} />}</> : <Photo showStatus photo={photo} sizes="(max-width: 1024px) 30vw, 25vw" style={{ objectPosition: photo.position || '50% 20%' }} />)}</motion.div>
       <motion.span className="reel-photo-caption" style={{ opacity: reduced ? 1 : caption }}><small>{String(index + 1).padStart(2, '0')}</small></motion.span>
     </button>
@@ -68,6 +69,7 @@ function Tile({ photo, index, count, progress, reduced, phase, viewport, onPhoto
 }
 
 function ContactSheet({ photos, onPhoto }) {
+  const { story, ui } = useLanguage();
   const [limit, setLimit] = useState(12);
   const grid = useRef(null);
   useLayoutEffect(() => {
@@ -87,20 +89,21 @@ function ContactSheet({ photos, onPhoto }) {
     return () => observer.disconnect();
   }, [limit, photos]);
   return <div className="reel-contact-sheet">
-    <div className="contact-sheet-heading"><span>{story.album.contact}</span><span>{photos.length} ẢNH / CHẠM ĐỂ XEM</span></div>
+    <div className="contact-sheet-heading"><span>{story.album.contact}</span><span>{photos.length} {ui.photosHint}</span></div>
     <div ref={grid} className={`album-grid ${photos.length === 1 ? 'single-photo' : 'album-masonry'}`}>
       {photos.slice(0, limit).map((photo, index) => <Reveal key={photo.id} className="album-card">
-        <button className="album-photo-button" onClick={() => onPhoto(photo.id, 'gallery')} aria-label={`Xem ảnh: ${photo.caption || photo.alt}`}>
+        <button className="album-photo-button" onClick={() => onPhoto(photo.id, 'gallery')} aria-label={`${ui.viewPhoto}: ${photo.caption || photo.alt}`}>
           <motion.div className="photo-surface" layoutId={`gallery-${photo.id}`}><Photo showStatus photo={photo} /></motion.div>
           <span className="album-caption"><small>{String(index + 1).padStart(2, '0')}</small></span>
         </button>
       </Reveal>)}
     </div>
-    {limit < photos.length && <div className="load-more"><button className="button button-outline" onClick={() => setLimit(value => value + 12)}>Xem thêm những trang ảnh <Plus size={16} /></button></div>}
+    {limit < photos.length && <div className="load-more"><button className="button button-outline" onClick={() => setLimit(value => value + 12)}>{ui.morePhotos} <Plus size={16} /></button></div>}
   </div>;
 }
 
 function MobileTile({ photo, index, count, onPhoto, reduced, mediaReady }) {
+  const { ui } = useLanguage();
   const ref = useRef(null);
   const right = index % 2 === 1;
   const entry = useEnterProgress(ref, { duration: .85, delay: right ? .06 : 0 });
@@ -110,7 +113,7 @@ function MobileTile({ photo, index, count, onPhoto, reduced, mediaReady }) {
   const scale = useTransform(entry, [0, 1], [.9, 1]);
   const opacity = useTransform(entry, [0, .65], [.55, 1]);
   return <div ref={ref} className="reel-frame montage-tile mobile-album-tile" data-photo-id={photo.id} style={{ zIndex: count - index }}>
-    <motion.button className="reel-photo-button" style={reduced ? undefined : { x, y, rotate, scale, opacity }} onClick={() => onPhoto(photo.id, 'reel')} aria-label={`Xem ảnh: ${photo.caption || photo.alt}`}>
+    <motion.button className="reel-photo-button" style={reduced ? undefined : { x, y, rotate, scale, opacity }} onClick={() => onPhoto(photo.id, 'reel')} aria-label={`${ui.viewPhoto}: ${photo.caption || photo.alt}`}>
       <motion.div className="reel-surface" layoutId={`reel-${photo.id}`}>{mediaReady && <Photo showStatus photo={photo} sizes="44vw" style={{ objectPosition: photo.position || '50% 25%' }} />}</motion.div>
       <span className="reel-photo-caption"><small>{String(index + 1).padStart(2, '0')}</small></span>
     </motion.button>
@@ -118,6 +121,7 @@ function MobileTile({ photo, index, count, onPhoto, reduced, mediaReady }) {
 }
 
 function AlbumConclusion({ progress, staticScene = false, active = true }) {
+  const { story } = useLanguage();
   const ref = useRef(null);
   const { reduced } = usePresentation();
   const entry = useEnterProgress(ref, { duration: .9 });
@@ -138,6 +142,7 @@ function AlbumConclusion({ progress, staticScene = false, active = true }) {
 }
 
 function Montage({ photos, onPhoto }) {
+  const { story, ui } = useLanguage();
   const { site, albumLead } = useMedia();
   const { ref, progress: sceneProgress, compact, reduced } = useScene({ mobileMode: 'enter' });
   const mediaReady = useSceneMedia(ref);
@@ -188,7 +193,7 @@ function Montage({ photos, onPhoto }) {
   }
   return <section className={`reel-section ${expanded ? 'contact-open' : ''}`} id="story"><div ref={ref} className="film-scene reel-film montage-film">
     <div className="film-stage reel-stage montage-stage" data-phase={compact ? 'grid' : phase} data-ending={endingActive && !compact && !reduced ? 'true' : undefined} data-primary-photo={preview[activeIndex].id}>
-      <motion.div className="reel-heading" style={{ opacity: reduced || compact ? 1 : titleOpacity }}><p>{story.album.title[0]} <em>{story.album.title[1]}</em></p><span className="reel-counter">{String(photos.length).padStart(2, '0')}<small>KHOẢNH KHẮC</small></span></motion.div>
+      <motion.div className="reel-heading" style={{ opacity: reduced || compact ? 1 : titleOpacity }}><p>{story.album.title[0]} <em>{story.album.title[1]}</em></p><span className="reel-counter">{String(photos.length).padStart(2, '0')}<small>{ui.moments}</small></span></motion.div>
       <div className={`reel-space montage-space ${compact ? 'mobile-album-grid' : ''} ${preview.length === 1 ? 'single-photo' : ''}`} style={gridStyle}>{preview.map((photo, index) => compact
         ? <MobileTile key={photo.id} photo={photo} index={index} count={preview.length} onPhoto={onPhoto} reduced={reduced} mediaReady={mediaReady} />
         : <Tile key={photo.id} photo={photo} index={index} count={preview.length} progress={progress} reduced={reduced} phase={phase} viewport={dimensions} onPhoto={onPhoto} photoOwnership={flow?.albumPhotoOpacity || standaloneOwnership} leadSrc={flow?.leadSrc} exitIndex={exitIndex} activeIndex={activeIndex} mediaReady={mediaReady} />)}</div>
@@ -196,14 +201,14 @@ function Montage({ photos, onPhoto }) {
       <div className="reel-controls">
         <button type="button" className="reel-contact-toggle" aria-expanded={expanded} onClick={toggle}>
           <Grid2X2 size={15} aria-hidden="true" />
-          {expanded ? 'Đóng toàn bộ album' : 'Xem toàn bộ album'}
+          {expanded ? ui.closeAlbum : ui.viewAlbum}
           <ArrowDown className="reel-toggle-arrow" size={15} aria-hidden="true" />
         </button>
       </div>
       <AlbumConclusion progress={progress} staticScene={compact || reduced} active={compact || reduced || endingActive} />
-      <SceneHUD number={story.chapters.story} label={story.album.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo(endingActive || compact || reduced ? 'event' : 'promise')}>{endingActive || compact || reduced ? story.actions.calendar : 'TIẾP TỤC CÂU CHUYỆN'} <ArrowDown size={14} /></button></SceneHUD>
+      <SceneHUD number={story.chapters.story} label={story.album.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo(endingActive || compact || reduced ? 'event' : 'promise')}>{endingActive || compact || reduced ? story.actions.calendar : ui.continueStory} <ArrowDown size={14} /></button></SceneHUD>
     </div>
-    </div>{expanded && <div id="contact-sheet"><ContactSheet photos={photos} onPhoto={onPhoto} /><button className="contact-close" onClick={() => { setExpanded(false); if (compact) goTo('story'); else seekScene(ref, .53); }}>Gấp album lại <X size={16} /></button></div>}
+    </div>{expanded && <div id="contact-sheet"><ContactSheet photos={photos} onPhoto={onPhoto} /><button className="contact-close" onClick={() => { setExpanded(false); if (compact) goTo('story'); else seekScene(ref, .53); }}>{ui.foldAlbum} <X size={16} /></button></div>}
   </section>;
 }
 
