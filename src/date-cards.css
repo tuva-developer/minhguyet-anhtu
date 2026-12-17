@@ -39,6 +39,12 @@
 .invitation-location-pair, .invitation-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
 .invitation-times { margin: 0; }
 .invitation-location-pair > div + div, .invitation-times > div + div { border-left: 1px solid var(--invitation-rule); padding-left: 24px; }
+.invitation-location.invitation-location-pair { row-gap: 0; }
+.invitation-location-pair > div {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
 .invitation-times dd { margin: 7px 0 0; font: 400 44px/1.05 var(--serif); letter-spacing: -.025em; font-variant-numeric: lining-nums tabular-nums; }
 @media (min-width: 701px) {
   .dates-film { --thread-cat-lane: .84; }

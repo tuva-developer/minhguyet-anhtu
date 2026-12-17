@@ -67,8 +67,10 @@ function DatePanel({ event, index, count, progress, reduced, active }) {
         </div>}
         <div>
           <span className="invitation-detail-label">{event.locationLabel || (event.ceremonyAddress ? ui.receptionVenue : ui.venue)}</span>
-          <p>{event.title}</p>
-          {event.hall && <span className="invitation-hall">{event.hall}</span>}
+          <div>
+            <p>{event.title}</p>
+            {event.hall && <span className="invitation-hall">{event.hall}</span>}
+          </div>
           <InvitationAddress address={event.address} mapQuery={event.mapQuery} mapUrl={event.mapUrl} />
         </div>
       </InvitationReveal>

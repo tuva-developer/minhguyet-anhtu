@@ -14,11 +14,21 @@ export function Cover({ openingProgress }) {
   const { ref, progress, reduced, compact } = useScene({ mobileMode: 'static' });
   const coverPhoto = compact ? mobileCover : cover;
   const scrollMotion = !compact && !reduced;
-  const revelationPhotoRef = useRef(null);
-  const revelationPhotoEntry = useEnterProgress(revelationPhotoRef, { enabled: compact });
-  const revelationPhotoY = useTransform(revelationPhotoEntry, [0, 1], [24, 0]);
-  const revelationPhotoScale = useTransform(revelationPhotoEntry, [0, 1], [1.08, 1]);
-  const revelationPhotoRotate = useTransform(revelationPhotoEntry, [0, 1], [-6, 0]);
+  const revelationRef = useRef(null);
+  const revelationEntry = useEnterProgress(revelationRef, { duration: 1.1, enabled: compact });
+  const revelationCatX = useTransform(revelationEntry, [0, .56], [-22, 0]);
+  const revelationCatRotate = useTransform(revelationEntry, [0, .36, .64], [-9, 2, 0]);
+  const revelationCatOpacity = useTransform(revelationEntry, [0, .28], [0, 1]);
+  const revelationTextY = useTransform(revelationEntry, [.12, .68], [14, 0]);
+  const revelationTextOpacity = useTransform(revelationEntry, [.12, .54], [0, 1]);
+  const revelationBodyY = useTransform(revelationEntry, [.28, .79], [10, 0]);
+  const revelationBodyOpacity = useTransform(revelationEntry, [.28, .68], [0, 1]);
+  const revelationPhotoY = useTransform(revelationEntry, [.38, 1], [24, 0]);
+  const revelationPhotoScale = useTransform(revelationEntry, [.38, 1], [.96, 1]);
+  const revelationPhotoRotate = useTransform(revelationEntry, [.38, 1], [-6, 0]);
+  const revelationPhotoOpacity = useTransform(revelationEntry, [.38, .92], [0, 1]);
+  const animateRevelation = compact && !reduced;
+  const revelationTextStyle = animateRevelation ? { opacity: revelationTextOpacity, y: revelationTextY } : undefined;
   const upperX = useTransform(progress, [0, .12, .55], ['0%', '-2%', '-110%']);
   const lowerX = useTransform(progress, [0, .12, .55], ['0%', '2%', '110%']);
   const namesOpacity = useTransform(progress, [.18, .5], [1, 0]);
@@ -41,12 +51,12 @@ export function Cover({ openingProgress }) {
   const photoHeight = useTransform(retreat, t => `calc(${(1 - t) * 100}% + min(${t * 62}svh, ${t * 29.3333}vw))`);
   const photoRotate = useTransform(retreat, [0, 1], [0, 4]);
   const revelation = <>
-    <span className="cinema-kicker">{story.cover.kicker}</span>
-    <p>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></p>
-    <span className="hero-promise">{story.cover.body}</span>
-    <span className="hero-revelation-cat" aria-hidden="true">
+    <motion.span className="cinema-kicker" style={revelationTextStyle}>{story.cover.kicker}</motion.span>
+    <motion.p style={revelationTextStyle}>{story.cover.title[0]}<br /><em>{story.cover.title[1]}</em></motion.p>
+    <motion.span className="hero-promise" style={animateRevelation ? { opacity: revelationBodyOpacity, y: revelationBodyY } : undefined}>{story.cover.body}</motion.span>
+    <motion.span className="hero-revelation-cat" aria-hidden="true" style={animateRevelation ? { opacity: revelationCatOpacity, x: revelationCatX, rotate: revelationCatRotate } : undefined}>
       <img src="/images/banhbao/banhbao-yawn-sticker.webp" width="384" height="512" alt="" loading="lazy" decoding="async" />
-    </span>
+    </motion.span>
   </>;
   return <section id="home" className="film-scene hero-film" ref={ref} aria-label={story.cover.prelude}>
     <div className="film-stage hero-stage">
@@ -67,8 +77,8 @@ export function Cover({ openingProgress }) {
       <SceneHUD number={story.chapters.home} label={story.cover.chapter} progress={progress}><button className="hud-scroll" onClick={() => goTo(compact ? 'cover-revelation' : 'couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>
     </div>
     {compact && <div id="cover-revelation" className="film-stage hero-revelation-stage">
-      <div className="hero-revelation">{revelation}</div>
-      <motion.div ref={revelationPhotoRef} className="hero-revelation-photo" style={reduced ? undefined : { y: revelationPhotoY, scale: revelationPhotoScale, rotate: revelationPhotoRotate }}>
+      <div ref={revelationRef} className="hero-revelation">{revelation}</div>
+      <motion.div className="hero-revelation-photo" style={animateRevelation ? { opacity: revelationPhotoOpacity, y: revelationPhotoY, scale: revelationPhotoScale, rotate: revelationPhotoRotate } : undefined}>
         {cover ? <Photo photo={cover} /> : <PaperMonogram />}
       </motion.div>
       <SceneHUD number={story.chapters.home} label={story.cover.chapter}><button className="hud-scroll" onClick={() => goTo('couple')}>{story.cover.next} <ArrowDown size={14} /></button></SceneHUD>
