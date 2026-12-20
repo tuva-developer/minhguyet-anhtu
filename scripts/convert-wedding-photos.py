@@ -13,6 +13,7 @@ parser.add_argument('source', type=Path)
 parser.add_argument('--selection', type=Path, default=ROOT/'src/data/prewedding-selection.json')
 parser.add_argument('--output', type=Path, default=ROOT/'public/images/prewedding')
 parser.add_argument('--quality', type=int, default=90)
+parser.add_argument('--preview-quality', type=int, help='Use a separate WebP quality for smaller responsive variants')
 parser.add_argument('--max-edge', type=int, default=3840)
 parser.add_argument('--max-bytes', type=int, help='Limit each WebP to this size, in bytes')
 parser.add_argument('--workers', type=int, default=2)
@@ -78,7 +79,10 @@ def export(job):
         resized = image if width == image.width else image.resize((width,round(image.height*width/image.width)),Image.Resampling.LANCZOS)
         filename = f'{stem}.webp' if width == image.width else f'{stem}-{width}.webp'
         path = args.output/filename
-        data = full_webp if width == image.width and full_webp is not None else encode_webp(resized, quality)
+        variant_quality = quality
+        if width < image.width and args.preview_quality is not None:
+            variant_quality = min(quality, args.preview_quality)
+        data = full_webp if width == image.width and full_webp is not None else encode_webp(resized, variant_quality)
         if args.max_bytes is not None and len(data) > args.max_bytes:
             continue
         path.write_bytes(data)

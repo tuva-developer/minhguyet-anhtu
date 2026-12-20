@@ -103,12 +103,12 @@ export function CutoutPhoto({ photo, cutout, className = '', alt, sizes }) {
 
 // Portraits keep their detail on wide stages. A subdued ambient copy fills the
 // sides; the sharp foreground stays within its frame instead of being blown up.
-export function CinemaPhoto({ photo, priority = false, decorative = false, showStatus = false }) {
+export function CinemaPhoto({ photo, priority = false, decorative = false, showStatus = false, sizes = '100vw' }) {
   if (!photo) return null;
   const portrait = !photo.width || !photo.height || photo.width / photo.height < .85;
   return <div className={`cinema-photo ${portrait ? 'portrait-photo' : ''} ${photo.mobileFit === 'contain' ? 'mobile-letterbox' : ''}`}>
     {(portrait || photo.mobileFit === 'contain') && <Photo photo={photo} className="cinema-ambient" sizes="(max-width: 700px) 50vw, 60vw" priority={false} aria-hidden="true" alt="" showStatus={false} />}
-    <Photo photo={photo} className="cinema-subject" sizes="100vw" priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} showStatus={showStatus} />
+    <Photo photo={photo} className="cinema-subject" sizes={sizes} priority={priority} aria-hidden={decorative || undefined} alt={decorative ? '' : photo.alt} showStatus={showStatus} />
   </div>;
 }
 

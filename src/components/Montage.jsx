@@ -71,6 +71,7 @@ function Tile({ photo, index, count, progress, reduced, phase, viewport, onPhoto
 function ContactSheet({ photos, onPhoto }) {
   const { story, ui } = useLanguage();
   const [limit, setLimit] = useState(12);
+  const sizes = photos.length === 1 ? 'auto, (max-width: 760px) 90vw, 700px' : 'auto, (max-width: 650px) 45vw, 30vw';
   const grid = useRef(null);
   useLayoutEffect(() => {
     if (photos.length <= 1) return;
@@ -93,7 +94,7 @@ function ContactSheet({ photos, onPhoto }) {
     <div ref={grid} className={`album-grid ${photos.length === 1 ? 'single-photo' : 'album-masonry'}`}>
       {photos.slice(0, limit).map((photo, index) => <Reveal key={photo.id} className="album-card">
         <button className="album-photo-button" onClick={() => onPhoto(photo.id, 'gallery')} aria-label={`${ui.viewPhoto}: ${photo.caption || photo.alt}`}>
-          <motion.div className="photo-surface" layoutId={`gallery-${photo.id}`}><Photo showStatus photo={photo} /></motion.div>
+          <motion.div className="photo-surface" layoutId={`gallery-${photo.id}`}><Photo showStatus photo={photo} sizes={sizes} /></motion.div>
           <span className="album-caption"><small>{String(index + 1).padStart(2, '0')}</small></span>
         </button>
       </Reveal>)}

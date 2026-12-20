@@ -16,7 +16,8 @@ export default function CoverCamera({ photo, progress, scroll, compact = false }
     return compact ? 1 : 1 - smooth(value / .28);
   });
   const strength = useTransform([camera, gate], ([amount, visible]) => amount * visible);
-  const scale = useTransform(strength, amount => 1 + amount * (compact ? .18 : .22));
+  const zoom = compact ? .18 : .22;
+  const scale = useTransform(strength, amount => 1 + amount * zoom);
   const x = useTransform(strength, amount => `${amount * -.8}%`);
   const y = useTransform(strength, amount => `${amount * .7}%`);
   const rotate = useTransform([camera, gate], ([amount, visible]) => Math.sin(amount * Math.PI) * -.45 * visible);
@@ -24,7 +25,7 @@ export default function CoverCamera({ photo, progress, scroll, compact = false }
   const lightOpacity = useTransform([camera, gate], ([amount, visible]) => !reduced ? Math.sin(amount * Math.PI) * .12 * visible : 0);
 
   return <motion.div className="cover-camera" style={{ scale, x, y, rotate }}>
-    <CinemaPhoto photo={photo} priority decorative />
+    <CinemaPhoto photo={photo} priority decorative sizes={compact ? undefined : `${Math.round((1 + zoom) * 100)}vw`} />
     <motion.div className="cover-camera-light" style={{ x: lightX, opacity: lightOpacity }} aria-hidden="true" />
   </motion.div>;
 }
