@@ -44,6 +44,8 @@ const labels = {
   pause: ['Dừng một chút', 'Pause'],
   slideshow: ['Tự lật trang', 'Play slideshow'],
   viewPhoto: ['Xem ảnh', 'View photo'],
+  enterFullscreen: ['Xem toàn màn hình', 'View fullscreen'],
+  exitFullscreen: ['Thoát toàn màn hình', 'Exit fullscreen'],
   photosHint: ['ẢNH / CHẠM ĐỂ XEM', 'PHOTOS / TAP TO VIEW'],
   morePhotos: ['Xem thêm những trang ảnh', 'See more photos'],
   moments: ['KHOẢNH KHẮC', 'MOMENTS'],

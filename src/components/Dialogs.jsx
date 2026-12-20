@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Pause, Play, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Maximize, Minimize, Pause, Play, X } from 'lucide-react';
 import { Photo } from './Media';
 import { ease } from '../lib/motion';
 import { useLanguage } from './Language';
 
-export function Modal({ children, onClose, label, className = '', backdropClassName = '', descriptionId }) {
+export function Modal({ children, onClose, onEscape = onClose, label, className = '', backdropClassName = '', descriptionId }) {
   const { ui } = useLanguage();
   const dialog = useRef(null);
   useEffect(() => {
@@ -13,8 +13,14 @@ export function Modal({ children, onClose, label, className = '', backdropClassN
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     (dialog.current.querySelector('button') || dialog.current).focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = overflow;
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
     const onKey = event => {
-      if (event.key === 'Escape') { event.preventDefault(); onClose(); }
+      if (event.key === 'Escape') { event.preventDefault(); onEscape(); }
       if (event.key !== 'Tab') return;
       const nodes = [...dialog.current.querySelectorAll('button, a[href], input, textarea, select, [tabindex="0"]')].filter(el => !el.disabled && el.getClientRects().length);
       const first = nodes[0], last = nodes[nodes.length - 1];
@@ -23,8 +29,8 @@ export function Modal({ children, onClose, label, className = '', backdropClassN
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     };
     window.addEventListener('keydown', onKey);
-    return () => { document.body.style.overflow = overflow; window.removeEventListener('keydown', onKey); if (previous?.isConnected) previous.focus({ preventScroll: true }); };
-  }, [onClose]);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onEscape]);
   return <motion.div className={`modal-backdrop ${backdropClassName}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25 }} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <motion.div ref={dialog} className={`modal-content ${className}`} role="dialog" aria-modal="true" aria-label={label} aria-describedby={descriptionId} tabIndex={-1} initial={{ y: 24 }} animate={{ y: 0 }} exit={{ y: 16 }} transition={{ duration: .35, ease }}>
       <button className="modal-close" onClick={onClose} aria-label={ui.close}><X size={21} strokeWidth={1.5} /></button>{children}
@@ -35,10 +41,13 @@ export function Modal({ children, onClose, label, className = '', backdropClassN
 export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   const { story, ui } = useLanguage();
   const [auto, setAuto] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const viewer = useRef(null);
   const touch = useRef(null);
   const reduced = useReducedMotion();
   const index = Math.max(0, photos.findIndex(photo => photo.id === selection.id));
   const photo = photos[index];
+  const hasPhoto = Boolean(photo);
   const many = photos.length > 1;
   const next = useCallback(() => { if (photos.length > 1) onSelect(photos[(index + 1) % photos.length].id); }, [photos, index, onSelect]);
   const prev = useCallback(() => { if (photos.length > 1) onSelect(photos[(index + photos.length - 1) % photos.length].id); }, [photos, index, onSelect]);
@@ -47,9 +56,41 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
     window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key);
   }, [next, prev]);
   useEffect(() => { if (!auto || !many) return; const timer = setInterval(next, 3500); return () => clearInterval(timer); }, [auto, many, next]);
+  useEffect(() => {
+    const dialog = viewer.current?.closest('.photo-dialog');
+    if (!dialog) return;
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement === dialog);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, [hasPhoto]);
+
+  async function enterFullscreen() {
+    const dialog = viewer.current.closest('.photo-dialog');
+    try {
+      if (document.fullscreenEnabled && dialog.requestFullscreen) await dialog.requestFullscreen();
+    } catch {
+      // A browser or embedded frame may deny native fullscreen.
+    }
+    if (dialog.isConnected) setFullscreen(true);
+  }
+
+  function exitFullscreen() {
+    if (document.fullscreenElement === viewer.current?.closest('.photo-dialog')) {
+      void document.exitFullscreen().catch(() => {});
+    } else {
+      setFullscreen(false);
+    }
+  }
+
   if (!photo) return null;
-  const layoutId = !reduced && photo.id === selection.initialId ? `${selection.origin}-${photo.id}` : undefined;
-  return <Modal label={ui.weddingAlbum} onClose={onClose} className="photo-dialog"><div className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
+  const layoutId = !fullscreen && !reduced && photo.id === selection.initialId ? `${selection.origin}-${photo.id}` : undefined;
+  const fullscreenLabel = fullscreen ? ui.exitFullscreen : ui.enterFullscreen;
+  return <Modal label={ui.weddingAlbum} onClose={onClose} onEscape={fullscreen ? exitFullscreen : onClose}
+    className={`photo-dialog${fullscreen ? ' is-fullscreen' : ''}`} backdropClassName={fullscreen ? 'photo-fullscreen-backdrop' : ''}>
+    <button type="button" className="photo-fullscreen-toggle" onClick={fullscreen ? exitFullscreen : enterFullscreen} aria-label={fullscreenLabel} title={fullscreenLabel}>
+      {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
+    </button>
+  <div ref={viewer} className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
     <div className="viewer-heading"><span>{story.album.viewer}</span><small>{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small></div>
     <AnimatePresence mode="wait" initial={false}><motion.div key={photo.id} className="viewer-surface" layoutId={layoutId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25, layout: { duration: .45, ease } }}><Photo showStatus photo={photo} priority /></motion.div></AnimatePresence>
     {many && <><button className="photo-nav prev" onClick={prev} aria-label={ui.previousPhoto}><ArrowLeft size={23} strokeWidth={1.4} /></button><button className="photo-nav next" onClick={next} aria-label={ui.nextPhoto}><ArrowRight size={23} strokeWidth={1.4} /></button></>}

@@ -47,6 +47,64 @@
 }
 
 .modal-content, .note-letter { border-radius: var(--radius-panel); }
+.photo-fullscreen-toggle {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  right: 60px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper-light);
+}
+.photo-dialog .viewer-heading { padding-right: 86px; }
+.photo-fullscreen-backdrop { padding: 0; }
+.modal-content.photo-dialog.is-fullscreen {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+  border-radius: 0;
+  background: #1e1417;
+  color: var(--paper-light);
+  --line: #f4eee54a;
+  --photo-control-inset: max(14px, env(safe-area-inset-right));
+  padding: max(15px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  transform: none !important;
+}
+.photo-dialog.is-fullscreen .modal-close,
+.photo-dialog.is-fullscreen .photo-fullscreen-toggle {
+  top: max(14px, env(safe-area-inset-top));
+}
+.photo-dialog.is-fullscreen .modal-close { right: var(--photo-control-inset); }
+.photo-dialog.is-fullscreen .photo-fullscreen-toggle { right: calc(var(--photo-control-inset) + 46px); }
+.photo-dialog.is-fullscreen .photo-viewer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+.photo-dialog.is-fullscreen .viewer-surface {
+  height: auto;
+  min-height: 0;
+  margin: 10px 0 0;
+  background: transparent;
+  border-radius: 0;
+}
+.photo-dialog.is-fullscreen :is(.modal-close, .photo-fullscreen-toggle, .photo-nav) { background: #2f2025ed; }
+.photo-dialog.is-fullscreen .photo-caption > small { color: inherit; }
+@media (max-width: 650px) {
+  .photo-fullscreen-toggle { top: 10px; right: 52px; width: 35px; height: 35px; }
+  .photo-dialog .viewer-heading { gap: 6px; padding-right: 80px; }
+  .photo-dialog .viewer-heading small { flex-shrink: 0; }
+  .modal-content.photo-dialog.is-fullscreen {
+    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  }
+  .photo-dialog.is-fullscreen .photo-caption { flex-wrap: nowrap; min-height: 0; }
+  .photo-dialog.is-fullscreen .slideshow-button { order: 0; width: auto; border-top: 0; }
+}
 .note-letter::before { border-radius: inherit; }
 .intro-open:focus-visible, .audio-notice, .postmark { border-radius: var(--radius-control); }
 .postmark::before { border-radius: var(--radius-detail); }
