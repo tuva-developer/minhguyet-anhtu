@@ -53,7 +53,7 @@ const eventCopy = {
 
 const portraits = {
   heroPhoto: { alt: 'Anh Tú and Minh Nguyệt on the garden steps', caption: 'Peace is being together' },
-  mobileHeroPhoto: { alt: 'Anh Tú and Minh Nguyệt walking hand in hand under a stone arch', caption: 'Walking home together' },
+  mobileHeroPhoto: { alt: 'Anh Tú lifting Minh Nguyệt’s hand on a garden path framed by a stone arch', caption: 'A moment beneath the arch' },
   couplePhoto: { alt: 'Anh Tú and Minh Nguyệt beneath the bridal veil', caption: 'In step together' },
   bridePortrait: { alt: 'The bride, Lương Hoàng Minh Nguyệt' },
   groomPortrait: { alt: 'The groom, Võ Anh Tú' },
