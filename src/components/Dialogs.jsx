@@ -38,11 +38,22 @@ export function Modal({ children, onClose, onEscape = onClose, label, className 
   </motion.div>;
 }
 
-function FullscreenPhoto({ photo, nextSrc, onReady }) {
+// The asset manifest orders its responsive sources from smallest to largest.
+function quickPhotoSource(photo) {
+  return photo.srcSet?.split(',', 1)[0].trim().split(/\s+/)[0] || photo.src;
+}
+
+function FullscreenPhoto({ photo, nextSrc, onReady, initiallyDecoded }) {
   const { ui } = useLanguage();
-  const [shown, setShown] = useState(null);
-  const loading = shown?.src !== photo.src;
-  const frames = loading && shown ? [shown, photo] : [photo];
+  const [shown, setShown] = useState(() => initiallyDecoded ? { photo, src: photo.src } : null);
+  const [failedSrc, setFailedSrc] = useState(null);
+  const previewSrc = quickPhotoSource(photo);
+  const loading = shown?.photo.src !== photo.src;
+  const startingSrc = failedSrc === previewSrc ? photo.src : previewSrc;
+  const detailSrc = failedSrc === photo.src ? shown?.src : photo.src;
+  const requestedSrc = loading ? startingSrc : detailSrc;
+  const requested = shown?.src === requestedSrc ? null : { photo, src: requestedSrc };
+  const frames = [shown, requested].filter(Boolean);
 
   useEffect(() => {
     const connection = navigator.connection;
@@ -55,7 +66,7 @@ function FullscreenPhoto({ photo, nextSrc, onReady }) {
     return () => clearTimeout(timer);
   }, [loading, nextSrc, photo.src]);
 
-  async function showWhenDecoded(event) {
+  async function showWhenDecoded(event, frame) {
     const image = event.currentTarget;
     try {
       await image.decode();
@@ -63,15 +74,21 @@ function FullscreenPhoto({ photo, nextSrc, onReady }) {
       // The browser can still paint a successfully loaded image.
     }
     if (!image.isConnected || !image.naturalWidth) return;
-    setShown(photo);
-    onReady(photo.src);
+    setShown(frame);
+    onReady(frame.photo.src);
   }
 
   return <div className="viewer-surface">
     {frames.map(frame => {
-      const pending = loading && frame.src === photo.src;
+      const pending = frame === requested;
+      // A broken preview can fall back to the full file. If the full file
+      // fails after a preview is already visible, keep the visible preview.
+      const canRecover = pending && (frame.src !== photo.src || !loading);
       return <div className={`fullscreen-photo-frame${pending ? ' is-pending' : ''}`} key={frame.src} aria-hidden={pending || undefined}>
-        <Photo photo={frame} showStatus priority fullResolution onLoad={pending ? showWhenDecoded : undefined} />
+        <Photo photo={frame.photo} source={frame.src} showStatus priority fullResolution
+          fetchPriority={pending && !loading ? 'low' : undefined}
+          onLoad={pending ? event => showWhenDecoded(event, frame) : undefined}
+          onError={canRecover ? () => setFailedSrc(frame.src) : undefined} />
       </div>;
     })}
     {loading && <div className="fullscreen-photo-loading" key={photo.src} role="status">
@@ -87,6 +104,7 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   const [fullscreen, setFullscreen] = useState(false);
   const [readyFullscreenSrc, setReadyFullscreenSrc] = useState(null);
   const viewer = useRef(null);
+  const fullscreenInitialSrc = useRef(null);
   const touch = useRef(null);
   const reduced = useReducedMotion();
   const index = Math.max(0, photos.findIndex(photo => photo.id === selection.id));
@@ -115,6 +133,9 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
 
   async function enterFullscreen() {
     const dialog = viewer.current.closest('.photo-dialog');
+    const current = viewer.current.querySelector('.viewer-surface img');
+    fullscreenInitialSrc.current = current?.complete && current.naturalWidth ? current.getAttribute('src') : null;
+    setReadyFullscreenSrc(fullscreenInitialSrc.current);
     try {
       if (document.fullscreenEnabled && dialog.requestFullscreen) await dialog.requestFullscreen();
     } catch {
@@ -142,7 +163,8 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   <div ref={viewer} className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
     <div className="viewer-heading"><span>{story.album.viewer}</span><small>{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small></div>
     {fullscreen ? (
-      <FullscreenPhoto photo={photo} nextSrc={many ? photos[(index + 1) % photos.length].src : undefined} onReady={setReadyFullscreenSrc} />
+      <FullscreenPhoto photo={photo} nextSrc={many ? quickPhotoSource(photos[(index + 1) % photos.length]) : undefined}
+        onReady={setReadyFullscreenSrc} initiallyDecoded={fullscreenInitialSrc.current === photo.src} />
     ) : (
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={photo.id} className="viewer-surface" layoutId={layoutId}

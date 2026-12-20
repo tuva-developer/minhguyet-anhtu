@@ -64,7 +64,7 @@ function PhotoUpdating({ photo }) {
   return photo.retouchStatus === 'pending' ? <span className="photo-updating" aria-hidden="true"><span>{ui.retouchPending}</span></span> : null;
 }
 
-export function Photo({ photo, className = '', priority = false, onLoad, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, fullResolution = false, ...props }) {
+export function Photo({ photo, className = '', priority = false, onLoad, onError, source = photo?.src, fetchPriority, style, sizes = '100vw', alt = photo?.alt || '', showStatus = false, fullResolution = false, ...props }) {
   const { ui } = useLanguage();
   const { fail, cover, mobileCover } = useMedia();
   const { ready } = usePresentation();
@@ -72,12 +72,12 @@ export function Photo({ photo, className = '', priority = false, onLoad, style, 
   const enabled = ready || photo.src === cover?.src || photo.src === mobileCover?.src;
   const updating = showStatus && photo.retouchStatus === 'pending';
   const srcSet = enabled && !fullResolution ? photo.srcSet || undefined : undefined;
-  return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? photo.src : undefined} alt={alt && updating ? `${alt} — ${ui.photoUpdating}` : alt} data-retouch-status={photo.retouchStatus}
+  return <><img {...props} className={`${className}${updating ? ' is-photo-updating' : ''}`} src={enabled ? source : undefined} alt={alt && updating ? `${alt} — ${ui.photoUpdating}` : alt} data-retouch-status={photo.retouchStatus}
     srcSet={srcSet} sizes={srcSet ? sizes : undefined}
     width={photo.width || undefined} height={photo.height || undefined}
     style={{ aspectRatio: photo.width && photo.height ? `${photo.width} / ${photo.height}` : 'auto 2 / 3', objectPosition: photo.position || '50% 40%', ...style }}
-    loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} decoding="async"
-    onLoad={onLoad} onError={() => fail(photo.src)} />{enabled && showStatus && <PhotoUpdating photo={photo} />}</>;
+    loading={priority ? 'eager' : 'lazy'} fetchPriority={fetchPriority || (priority ? 'high' : 'auto')} decoding="async"
+    onLoad={onLoad} onError={onError || (() => fail(photo.src))} />{enabled && showStatus && <PhotoUpdating photo={photo} />}</>;
 }
 
 // A registered alpha matte hides the garden; every visible color pixel still
