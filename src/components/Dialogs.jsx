@@ -93,13 +93,13 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   <div ref={viewer} className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
     <div className="viewer-heading"><span>{story.album.viewer}</span><small>{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small></div>
     {fullscreen ? (
-      <div className="viewer-surface"><Photo showStatus photo={photo} priority /></div>
+      <div className="viewer-surface"><Photo showStatus photo={photo} priority fullResolution /></div>
     ) : (
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={photo.id} className="viewer-surface" layoutId={layoutId}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: .25, layout: { duration: .45, ease } }}>
-          <Photo showStatus photo={photo} priority />
+          <Photo showStatus photo={photo} priority fullResolution />
         </motion.div>
       </AnimatePresence>
     )}

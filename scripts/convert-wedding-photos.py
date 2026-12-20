@@ -14,9 +14,12 @@ parser.add_argument('--selection', type=Path, default=ROOT/'src/data/prewedding-
 parser.add_argument('--output', type=Path, default=ROOT/'public/images/prewedding')
 parser.add_argument('--quality', type=int, default=90)
 parser.add_argument('--max-edge', type=int, default=3840)
+parser.add_argument('--max-bytes', type=int, help='Limit each WebP to this size, in bytes')
 parser.add_argument('--workers', type=int, default=2)
 parser.add_argument('--update-retouched', action='store_true', help='Merge supplied retouched photos into the existing album without replacing other entries')
 args = parser.parse_args()
+if args.max_bytes is not None and args.max_bytes <= 0:
+    parser.error('--max-bytes must be positive')
 selection = json.loads(args.selection.read_text(encoding='utf-8'))
 all_jobs = [(code, concept['id']) for concept in selection['concepts'] for code in concept['photos']]
 if len({code for code, _ in all_jobs}) != len(all_jobs):
@@ -31,6 +34,28 @@ if missing:
 args.output.mkdir(parents=True, exist_ok=True)
 srgb = ImageCms.createProfile('sRGB')
 
+def encode_webp(image, quality):
+    with io.BytesIO() as buffer:
+        image.save(buffer, 'WEBP', quality=quality, method=5)
+        return buffer.getvalue()
+
+
+def fit_webp(image):
+    # Preserve detail by reducing dimensions when a quality-only change
+    # would require going below the quality floor.
+    quality_floor = min(78, args.quality)
+    qualities = [*range(args.quality, quality_floor, -4), quality_floor]
+    while True:
+        for quality in qualities:
+            data = encode_webp(image, quality)
+            if len(data) <= args.max_bytes:
+                return image, quality, data
+        if max(image.size) <= 640:
+            raise ValueError('Cannot meet --max-bytes at the minimum web resolution')
+        max_edge = max(640, round(max(image.size) * .88))
+        image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
+
+
 def export(job):
     code, concept = job
     source = sources[code]
@@ -41,6 +66,10 @@ def export(job):
         if icc:
             image = ImageCms.profileToProfile(image, ImageCms.ImageCmsProfile(io.BytesIO(icc)), srgb, outputMode='RGB')
     image.thumbnail((args.max_edge,args.max_edge),Image.Resampling.LANCZOS)
+    quality = args.quality
+    full_webp = None
+    if args.max_bytes is not None:
+        image, quality, full_webp = fit_webp(image)
     stem = code.lower().replace('_','-')
     candidates = []
     sizes = sorted({width for width in [640,1280,1920,image.width] if width <= image.width})
@@ -49,11 +78,14 @@ def export(job):
         resized = image if width == image.width else image.resize((width,round(image.height*width/image.width)),Image.Resampling.LANCZOS)
         filename = f'{stem}.webp' if width == image.width else f'{stem}-{width}.webp'
         path = args.output/filename
-        resized.save(path,'WEBP',quality=args.quality,method=5)
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+        data = full_webp if width == image.width and full_webp is not None else encode_webp(resized, quality)
+        if args.max_bytes is not None and len(data) > args.max_bytes:
+            continue
+        path.write_bytes(data)
+        digest = hashlib.sha256(data).hexdigest()[:10]
         url = f'/images/prewedding/{filename}?v={digest}'
         candidates.append((url,width))
-        output_bytes += path.stat().st_size
+        output_bytes += len(data)
     return code, {
         'src':candidates[-1][0], 'width':image.width, 'height':image.height,
         'srcSet':', '.join(f'{url} {width}w' for url,width in candidates),
