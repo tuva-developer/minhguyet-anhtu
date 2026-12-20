@@ -83,7 +83,7 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
   }
 
   if (!photo) return null;
-  const layoutId = !fullscreen && !reduced && photo.id === selection.initialId ? `${selection.origin}-${photo.id}` : undefined;
+  const layoutId = !reduced && photo.id === selection.initialId ? `${selection.origin}-${photo.id}` : undefined;
   const fullscreenLabel = fullscreen ? ui.exitFullscreen : ui.enterFullscreen;
   return <Modal label={ui.weddingAlbum} onClose={onClose} onEscape={fullscreen ? exitFullscreen : onClose}
     className={`photo-dialog${fullscreen ? ' is-fullscreen' : ''}`} backdropClassName={fullscreen ? 'photo-fullscreen-backdrop' : ''}>
@@ -92,7 +92,17 @@ export function PhotoViewer({ photos, selection, onSelect, onClose }) {
     </button>
   <div ref={viewer} className="photo-viewer" onTouchStart={event => { touch.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={event => { const end = event.changedTouches[0]?.clientX; if (touch.current !== null && end !== undefined && Math.abs(end - touch.current) > 50) end < touch.current ? next() : prev(); touch.current = null; }}>
     <div className="viewer-heading"><span>{story.album.viewer}</span><small>{String(index + 1).padStart(2, '0')} / {String(photos.length).padStart(2, '0')}</small></div>
-    <AnimatePresence mode="wait" initial={false}><motion.div key={photo.id} className="viewer-surface" layoutId={layoutId} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: .25, layout: { duration: .45, ease } }}><Photo showStatus photo={photo} priority /></motion.div></AnimatePresence>
+    {fullscreen ? (
+      <div className="viewer-surface"><Photo showStatus photo={photo} priority /></div>
+    ) : (
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={photo.id} className="viewer-surface" layoutId={layoutId}
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          transition={{ duration: .25, layout: { duration: .45, ease } }}>
+          <Photo showStatus photo={photo} priority />
+        </motion.div>
+      </AnimatePresence>
+    )}
     {many && <><button className="photo-nav prev" onClick={prev} aria-label={ui.previousPhoto}><ArrowLeft size={23} strokeWidth={1.4} /></button><button className="photo-nav next" onClick={next} aria-label={ui.nextPhoto}><ArrowRight size={23} strokeWidth={1.4} /></button></>}
     <div className="photo-caption">{many && <button className="slideshow-button" onClick={() => setAuto(value => !value)} aria-label={auto ? ui.pauseSlideshow : ui.playSlideshow}>{auto ? <Pause size={15} /> : <Play size={15} />}<span>{auto ? ui.pause : ui.slideshow}</span></button>}<small>{index + 1} / {photos.length}</small></div>
   </div></Modal>;
